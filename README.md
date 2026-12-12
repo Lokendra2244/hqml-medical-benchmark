@@ -29,6 +29,9 @@ python run_cost.py --methods backprop_gpu adjoint_gpu --threads 16 --out results
 python extra/saved_states.py > results/saved_states.txt   # which gates make backprop store a state
 python report.py                              # results/SUMMARY.md and results/figures/
 python report/scripts/make_report_assets.py   # report/generated/*.tex and report/figures/*.pdf
+# Section 10 (SkipStack, a separate project) reads a checkout of https://github.com/RAJATABHA2201/skip-stack at 02fc458:
+git clone https://github.com/RAJATABHA2201/skip-stack ../skipstack_main_2026-12-04 && git -C ../skipstack_main_2026-12-04 checkout 02fc458
+python report/scripts/make_skipstack_assets.py
 ```
 
 Compile the report with any LaTeX distribution (`cd report && latexmk -pdf main.tex`, or `tectonic main.tex`) or upload the `report/` folder

@@ -18,6 +18,7 @@
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \input{generated/numbers.tex}  % every result quoted in the text; generated from results/*.csv
+\input{generated/ss_numbers.tex}  % SkipStack section; generated from SkipStack commit 02fc458
 \newcommand{\RepoLink}{\url{https://github.com/Lokendra2244/hqml-medical-benchmark}}
 \lstset{basicstyle=\ttfamily\small,columns=fullflexible,breaklines=true,frame=single,framerule=0.3pt,xleftmargin=2pt}
 
@@ -65,8 +66,9 @@ entanglement from the circuit gave \WdbcNoentAcc\%, and logistic regression scor
 through the state vector ran out of memory at \FailBpGpu{} qubits and the adjoint method at \FailAdjGpu; a memory model
 fitted to the GPU run at \KFitN{} qubits predicted a separate \MaxBpCpu-qubit CPU measurement to within \PredErr\%.
 The results do not support a quantum advantage on these tasks. They do provide a controlled benchmark and a measured
-cost model for hybrid quantum machine learning. Every number in this report is generated from the result files in the
-accompanying repository.
+cost model for hybrid quantum machine learning. A final section describes my contributions to SkipStack, a separate
+project on analog ReRAM compute-in-memory for language-model inference, and that project's area results. Every number
+in this report is generated from committed result files.
 \end{abstract}
 
 \tableofcontents
@@ -106,6 +108,8 @@ encoder and readout, and only the quantum layer is swapped out.
   \item An ablation over qubit count (2--8) and circuit depth (1--4 layers).
   \item Measurements of the time and memory needed to train the quantum layer in simulation, for three gradient methods,
         on a CPU and a GPU, with a memory model checked against a measurement it was not fitted to.
+  \item Contributions to a separate project, SkipStack (Section~\ref{sec:skipstack}): reference designs, technology
+        models for smaller nodes, and the argument that silicon area limits analog crossbars for large models.
 \end{itemize}
 
 % ===================================================================== 2
@@ -371,7 +375,8 @@ qubits, 1 layer) to \AblVqcSHi\,s (8 qubits, 4 layers), while the classical head
 
 % ===================================================================== 6
 \section{Results: the cost of simulating the quantum layer}
-On classical hardware, memory rather than arithmetic limits the quantum layer (Figure~\ref{fig:cost}). Backpropagation
+\label{sec:cost}
+Memory sets how many qubits backpropagation can simulate (Figure~\ref{fig:cost}). Backpropagation
 through the state vector is the fastest gradient method on the CPU, but it keeps about \KFit{} full states of $2^n$
 amplitudes per qubit for the backward pass, so its memory grows about \BpGpuGrowth$\times$ for every two qubits added. On
 the 6\,GB RTX 3050 it runs out of memory at \FailBpGpu{} qubits; the adjoint method reaches \MaxAdjGpu.
@@ -467,6 +472,7 @@ the same protocol on the lab's NVIDIA DGX Spark (prepared in the repository's \t
 
 % ===================================================================== 9
 \section{Conclusion}
+\label{sec:conclusion}
 A hybrid classical-quantum classifier was built in PyTorch and PennyLane and tested on breast-cancer diagnosis data and
 two medical image datasets against controls with the same encoder and parameter budget. On WDBC the VQC head reached
 \WdbcVqcAcc\% accuracy but never beat its classical controls, and its AUC was lower than a matched classical head's at
@@ -476,11 +482,85 @@ backpropagation it ran out of memory at \FailBpGpu{} qubits on a 6\,GB RTX 3050,
 measurements predicted the CPU's memory at 20 qubits to within \PredErr\%.
 
 % ===================================================================== reproducibility
+% ===================================================================== SkipStack
+\section{A second project: analog ReRAM compute-in-memory for LLM decoding}
+\label{sec:skipstack}
+This section is separate from the study above. It describes SkipStack \citep{chakraborty2026skipstack}, a project by
+Rajatabha Chakraborty, and my part in it. All results in this section are the SkipStack project's own: they are read
+from the committed result files of its main branch at commit \SsCommit{} (2 December 2026, the last commit up to
+4 December) by \nolinkurl{report/scripts/make_skipstack_assets.py}; I did not produce or re-run them. One number was
+checked independently (Section~\ref{sec:ssarea}).
+
+\subsection{My contributions}
+\begin{itemize}[nosep]
+  \item I suggested NeuRRAM \citep{wan2022neurram}, a fabricated RRAM compute-in-memory chip, as a reference design for
+        the analog crossbar dies.
+  \item I pointed the team to open-source process design kits and predictive technology models for nodes below
+        130\,nm. The main branch now also re-simulates the crossbar circuits with the public PTM 65\,nm model cards
+        \citep{zhao2006ptm}; the circuits were designed in the open SKY130 kit \citep{skywater2020pdk}, and the logic die
+        is also laid out with the ASAP7 predictive 7\,nm kit \citep{clark2016asap7}.
+  \item In design discussions I argued that silicon area, rather than energy, limits analog crossbars for large
+        models. Section~\ref{sec:ssarea} gives the project's area numbers.
+  \item I studied how analog ReRAM compute-in-memory works; the next subsection summarises it.
+\end{itemize}
+
+\subsection{How analog ReRAM compute-in-memory works}
+The weights are stored as the conductances of resistive (ReRAM) cells at the crossings of a crossbar, so the
+computation happens ``directly within RRAM, thus eliminating power-hungry data movement between separate compute and
+memory'' \citep{wan2022neurram}. An input vector is applied as voltages on the rows. Each cell passes a current
+proportional to its conductance (Ohm's law), and the currents of a column add on its bitline (Kirchhoff's current law),
+so each column current is one dot product, computed in place. An analog-to-digital converter (ADC) per column
+digitises the result. In SkipStack, each 8-bit weight is split into four 2-bit slices held in positive and negative
+arrays (8 cells per weight), inputs are applied one bit plane at a time, and the digitised partial sums are shifted and
+added \citep{chakraborty2026skipstack}.
+
+\subsection{What SkipStack builds}
+SkipStack is a 3D memory stack for decoding a large language model one token at a time: analog ReRAM crossbar dies hold
+the weights, DRAM dies hold the attention (KV) cache and compute attention next to the banks, and a base logic die
+schedules the work, exploits weight and activation sparsity and reduces the crossbar results; through-silicon vias
+connect the dies. The crossbar circuits are simulated in SKY130 with ngspice, and the logic die is Verilog RTL that is
+also placed and routed. In the project's whole-model check, the logic-die RTL with models of the crossbar and DRAM dies
+ran SmolLM2-135M through all layers for \SsFullTokens{} decoded tokens: \SsFullOutputs{} matrix-vector outputs with
+\SsFullErrors{} errors and \SsFullAttnMismatch{} attention mismatches against an exact Python reference. In the
+system's integer arithmetic, SmolLM2-135M reaches a perplexity of \SsSmolPplInt{} against \SsSmolPplFloat{} in floating
+point, and TinyLlama-1.1B \SsTinyPplInt{} against \SsTinyPplFloat.
+
+The logic die's sparsity techniques save \SsESaveLo--\SsESaveHi$\times$ energy per generated token but only
+\SsTSaveLo--\SsTSaveHi$\times$ time (Table~\ref{tab:sssparsity}); the project attributes the small time gain to each pass
+waiting for the widest ADC code in its group. With sparsity on, the ADC code averages \SsAdcLo--\SsAdcHi{} bits instead
+of 6, \SsPlanesLo--\SsPlanesHi{} of 8 input bit planes are driven per group, and \SsSkipLo--\SsSkipHi\% of column
+conversions are skipped. With the predictive PTM 65\,nm cards, a column read takes \SsPtmColumn\,pJ against
+\SsSkyColumn\,pJ at 130\,nm, and a 6-bit conversion \SsPtmSar\,pJ against \SsSkySar\,pJ.
+
+\begin{table}[ht]
+\centering\caption{SkipStack energy and time per generated token with its sparsity techniques on and off (same hardware,
+same tokens; decode only, batch 1). Event counts exact; energies simulated at 130\,nm plus published TSV energy. Source:
+\texttt{sim/system/out/workload\_*.json} at SkipStack commit \SsCommit.}
+\label{tab:sssparsity}\input{generated/tab_ss_sparsity.tex}
+\end{table}
+
+\subsection{The area bottleneck}
+\label{sec:ssarea}
+The argument I made is that every weight occupies crossbar cells permanently and every column needs its own converter,
+so silicon area grows with the model. The project's area analysis, a lower bound because the ReRAM dies have no layout
+yet, quantifies this. At 130\,nm, Llama-3-8B needs \SsAreaSilicon\,mm$^2$ (about \SsAreaSiliconM{} million mm$^2$) of
+ReRAM-die silicon, and the column circuits take \SsAreaColumnRatio{} times the area of the cells (\SsAreaColumn{}
+against \SsAreaCells\,mm$^2$). Stacked eight dies high, that is a footprint of \SsAreaFootEight\,mm$^2$, at least
+\SsAreaStacks{} reticle-size stacks. I checked the cell part independently: the model's \SsCheckWeightsB{} billion
+projection and output-head weights, at 8 cells per weight and the SkyWater cell pitch of \SsCellUm\,$\mu$m$^2$, give
+\SsCheckCells\,mm$^2$, the project's figure (\SsCheckDiff\% apart).
+
+\paragraph{Link to this study.} Both projects run into the cost of holding data rather than computing on it: the
+state vector's memory sets how many qubits backpropagation can simulate (Section~\ref{sec:cost}), and the weights' silicon area sets
+the size of SkipStack's stack.
+
+% ===================================================================== reproducibility
 \section{Reproducibility}
 \label{sec:repro}
-The code, the result files and this report's source are at \RepoLink. Every number, table and figure in
-Sections~\ref{sec:method}--\ref{sec:repro} is produced by \texttt{report/scripts/make\_report\_assets.py} from the CSV
-files in \texttt{results/}; \texttt{results/CHANGES.md} records every deviation from the original protocol and why.
+The code, the result files and this report's source are at \RepoLink. Two scripts, listed below, generate every
+number, table and figure: one from the CSV files in \texttt{results/} (Sections~\ref{sec:method}--\ref{sec:conclusion}),
+the other from SkipStack commit \SsCommit{} (Section~\ref{sec:skipstack}). \texttt{results/CHANGES.md} records every
+deviation from the original protocol and why.
 \begin{lstlisting}
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt          # exact versions used (CUDA build of PyTorch)
@@ -493,6 +573,8 @@ python run_cost.py --methods backprop_gpu adjoint_gpu --threads 16 --out results
 python extra/saved_states.py > results/saved_states.txt
 python report.py                              # results/SUMMARY.md
 python report/scripts/make_report_assets.py   # numbers, tables and figures of this report
+git clone https://github.com/RAJATABHA2201/skip-stack ../skipstack_main_2026-12-04 && git -C ../skipstack_main_2026-12-04 checkout 02fc458
+python report/scripts/make_skipstack_assets.py   # numbers and table of the SkipStack section
 \end{lstlisting}
 Accuracy and AUC are deterministic for a given machine and library versions: the clean rerun reproduced the earlier run
 in all \ReproLoadedN{} runs. Timings depend on the machine and its load; those reported here were measured with no other
@@ -504,8 +586,8 @@ I thank Prof.\ Priyesh Shukla for supervising this independent study.
 
 \paragraph{Use of AI tools.} Claude Opus 5.5 (Anthropic), used through Claude Code, assisted with this work. It helped
 debug and fix the GPU code paths, ran and monitored the experiments on the lab workstation, wrote the analysis and
-figure scripts, checked each literature claim against its source (Appendix~\ref{app:sources}), and drafted text for this
-report. All results come from code and result files in the repository and can be regenerated from them; I reviewed the
+figure scripts, checked each literature claim against its source (Appendix~\ref{app:sources}), read the SkipStack
+repository and extracted its results for Section~\ref{sec:skipstack}, and drafted text for this report. All results come from code and result files in the repository and can be regenerated from them; I reviewed the
 methods, results and text, and I take responsibility for the report.
 
 \bibliographystyle{plainnat}
@@ -547,6 +629,25 @@ Gate fusion in the forward and backward paths & \citet{kawase2026fast} & Abstrac
 MedMNIST: standardised $28\times28$ images, official splits & \citet{yang2023medmnist} & Abstract; Methods \\
 BreastMNIST from Al-Dhabyani et al.; PneumoniaMNIST from Kermany et al. & \citet{yang2023medmnist} & Table 2; dataset descriptions \\
 WDBC: 569 instances, 30 features, introductory paper & \citet{wolberg1993wdbc}; \citet{street1993nuclear} & UCI dataset page \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Statements in Section~\ref{sec:skipstack} (SkipStack).} Paths refer to the SkipStack repository at commit
+\SsCommit.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}}
+\toprule
+Statement in this report & Source & Where \\
+\midrule
+RRAM compute-in-memory computes within RRAM, eliminating data movement & \citet{wan2022neurram} & Abstract \\
+PTM predictive model cards & \citet{zhao2006ptm} & Title; cards from the PTM website \\
+ASAP7: 7\,nm predictive process design kit & \citet{clark2016asap7} & Title \\
+SKY130: open PDK for SkyWater's 130\,nm node & \citet{skywater2020pdk} & Repository description \\
+SkipStack stack, mapping and verification chain & \citet{chakraborty2026skipstack} & \nolinkurl{docs/ARCHITECTURE.md}, Secs.~1--8 \\
+Sparsity: energy saved, small time gain and its cause & \citet{chakraborty2026skipstack} & \nolinkurl{sim/system/out/workload_*.json}; \nolinkurl{docs/ARCHITECTURE.md}, Sec.~9 \\
+PTM 65\,nm block energies & \citet{chakraborty2026skipstack} & \nolinkurl{sim/ptm65/README.md}, Results \\
+Area of Llama-3-8B at 130\,nm & \citet{chakraborty2026skipstack} & \nolinkurl{docs/SkipStack_Results_and_Sources.pdf}, Sec.~10 \\
 \bottomrule
 \end{tabularx}
 \end{center}
