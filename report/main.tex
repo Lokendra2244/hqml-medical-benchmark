@@ -123,8 +123,8 @@ checked.
 \citet{mari2020transfer} extend transfer learning to hybrid networks: ``a pre-trained classical network is modified and
 augmented by a final variational quantum circuit''. Their \emph{dressed quantum circuit} places a trainable classical
 layer before and after the quantum circuit, and in classical-to-quantum (CQ) transfer learning the truncated pre-trained
-network acts as a feature extractor. \citet{azevedo2022quantum} apply quantum transfer learning to breast cancer
-detection. \citet{sunkel2023hybrid} use hybrid quantum transfer learning, with a ResNet18 feature extractor and a quantum
+network acts as a feature extractor. \citet{azevedo2022quantum}, building on \citet{mari2020transfer}, train hybrid
+classical-quantum networks with transfer learning to classify full-image mammograms from BCDR as malignant or benign. \citet{sunkel2023hybrid} use hybrid quantum transfer learning, with a ResNet18 feature extractor and a quantum
 circuit, to classify lung CT scans as COVID-19, community-acquired pneumonia or normal, and also report experiments on
 PneumoniaMNIST and OrganAMNIST. For images in general, \citet{zaman2024comparative} compare a quantum convolutional
 network, a quanvolutional network and a quantum ResNet on a four-class subset of MNIST digits.
@@ -154,7 +154,7 @@ limitation.
 find that out-of-the-box classical models outperform the quantum classifiers overall, and that removing entanglement often
 gives as good or better performance, ``suggesting that `quantumness' may not be the crucial ingredient for the small
 learning tasks considered here''. \citet{kolle2023disentangling} conclude that in hybrid transfer learning ``classical
-components significantly influence classification'', a contribution often ascribed to the quantum element.
+components significantly influence classification'', a contribution often mistakenly ascribed to the quantum element.
 
 These papers point to the controls a credible study needs: the same encoder and readout, a classical layer of equal size
 in place of the VQC, a variant without entanglement, and several seeds. This study builds in all four.
@@ -172,7 +172,7 @@ Work & Contribution & Use here \\
 \citet{cerezo2025absence} & Barren-plateau-free models often classically simulable & Frames advantage claims \\
 \citet{bowles2024better} & Large QML benchmark; entanglement often unnecessary & Matched and no-entanglement controls \\
 \citet{kolle2023disentangling} & Classical parts influence hybrid transfer learning & Shared-encoder design \\
-\citet{azevedo2022quantum} & Quantum transfer learning for breast cancer detection & Closest breast-cancer precedent \\
+\citet{azevedo2022quantum} & Hybrid transfer learning on BCDR mammograms (malignant vs benign) & Closest breast-cancer precedent \\
 \citet{sunkel2023hybrid} & Hybrid transfer learning for COVID-19 CT; MedMNIST runs & Medical-imaging precedent \\
 \citet{yang2023medmnist} & MedMNIST v2 benchmark & Image datasets and splits \\
 \bottomrule
@@ -600,38 +600,42 @@ methods, results and text, and I take responsibility for the report.
 \appendix
 \section{Where to check each statement about the literature}
 \label{app:sources}
-Checked against the arXiv or publisher text on 7--12 December 2026. ``Title'' means only the title and metadata were
-accessible; the statement relies on nothing else.
+Every statement below was checked against the full text of the cited paper on 12 December 2026, in the version named
+(arXiv version, or the published version); page numbers refer to that PDF. The one exception is Street et al.\ (1993),
+whose full text was not available; the WDBC facts rely on the UCI dataset page instead.
 \begin{center}\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}}
 \toprule
 Statement in this report & Source & Where \\
 \midrule
-Classical models outperform the quantum classifiers overall & \citet{bowles2024better} & Abstract; Sec.~V.1 heading \\
-About 40\% of 55 arXiv papers claimed a quantum model outperforms a classical one & \citet{bowles2024better} & Introduction, p.~1 \\
-12 models, 6 tasks, 160 datasets & \citet{bowles2024better} & Abstract \\
-Removing entanglement often as good or better; quantumness may not be crucial & \citet{bowles2024better} & Abstract \\
-Classical components significantly influence hybrid transfer learning & \citet{kolle2023disentangling} & Abstract \\
-Pre-trained classical network augmented by a final variational circuit & \citet{mari2020transfer} & Abstract \\
-Dressed quantum circuit: classical layers around the circuit & \citet{mari2020transfer} & Sec.~2.3 \\
-CQ transfer learning; truncated network as feature extractor & \citet{mari2020transfer} & Sec.~2.2, Table 1 \\
-Quantum transfer learning for breast cancer detection & \citet{azevedo2022quantum} & Title \\
-ResNet18 + quantum circuit for COVID-19 / CAP / normal CT; PneumoniaMNIST and OrganAMNIST experiments & \citet{sunkel2023hybrid} & Abstract; Secs.~IV, V-A \\
-QCNN, quanvolutional and quantum ResNet compared on a 4-class MNIST subset & \citet{zaman2024comparative} & Abstract; Sec.~IV-A \\
-Overview; move ``from simulations to real quantum computers'' & \citet{shahriyar2025advancements} & Abstract \\
-Review from diagnostics to surgery planning & \citet{sar2026quantum} & Title \\
-Ten COVID-19 studies; ``simulator-dominated evaluation'' & \citet{salehi2026hybrid} & Abstract \\
-Partial Fourier series; frequencies set by encoding gates & \citet{schuld2021effect} & Abstract; Sec.~I \\
-Single Pauli-rotation encoding gives a degree-one series & \citet{schuld2021effect} & Secs.~II.1--II.2, Eq.~(25) \\
-Gradient non-zero to fixed precision exponentially unlikely in qubit count & \citet{mcclean2018barren} & Abstract \\
-Many barren-plateau-free models classically simulable after data acquisition & \citet{cerezo2025absence} & Abstract; Sec.~I \\
-StronglyEntanglingLayers inspired by the circuit-centric classifier & \citet{schuld2020circuit}; PennyLane docs & Sec.~III.A; class docstring \\
-Parameter-shift: two additional evaluations per gate occurrence & \citet{schuld2019evaluating} & Sec.~III.1 \\
-Reverse-mode gradient with $O(1)$ state vectors & \citet{jones2020efficient} & Abstract; Sec.~2.3 \\
-Gate fusion in the forward and backward paths & \citet{kawase2026fast} & Abstract \\
-MedMNIST: standardised $28\times28$ images, official splits & \citet{yang2023medmnist} & Abstract; Methods \\
-BreastMNIST from Al-Dhabyani et al.; PneumoniaMNIST from Kermany et al. & \citet{yang2023medmnist} & Table 2; dataset descriptions \\
-WDBC: 569 instances, 30 features, introductory paper & \citet{wolberg1993wdbc}; \citet{street1993nuclear} & UCI dataset page \\
+Classical models outperform the quantum classifiers overall & \citet{bowles2024better} & arXiv v2: abstract, p.~1; Sec.~VI.A, p.~14 \\
+About 40\% of 55 arXiv papers claimed a quantum model outperforms a classical one & \citet{bowles2024better} & arXiv v2: Introduction, p.~1 \\
+12 models, 6 tasks, 160 datasets & \citet{bowles2024better} & arXiv v2: abstract, p.~1 \\
+Removing entanglement often as good or better; quantumness may not be crucial & \citet{bowles2024better} & arXiv v2: abstract, p.~1 \\
+Classical components significantly influence hybrid transfer learning & \citet{kolle2023disentangling} & arXiv v2: abstract, p.~1 \\
+Pre-trained classical network augmented by a final variational circuit & \citet{mari2020transfer} & arXiv v2: abstract, p.~1 \\
+Dressed quantum circuit: classical layers around the circuit & \citet{mari2020transfer} & arXiv v2: Sec.~2.3, p.~3 \\
+CQ transfer learning; truncated network as feature extractor & \citet{mari2020transfer} & arXiv v2: Sec.~3, Table~1, p.~4 \\
+Builds on Mari et al.; transfer learning on BCDR mammograms, malignant vs benign & \citet{azevedo2022quantum} & Published: abstract, p.~1 \\
+ResNet18 + quantum circuit for COVID-19 / CAP / normal CT; PneumoniaMNIST and OrganAMNIST experiments & \citet{sunkel2023hybrid} & arXiv v1: abstract, p.~1; Sec.~IV, p.~4; Sec.~V-A, p.~5 \\
+QCNN, quanvolutional and quantum ResNet compared on a 4-class MNIST subset & \citet{zaman2024comparative} & arXiv v2: abstract, p.~1; Sec.~IV-A, p.~4 \\
+Overview; move ``from simulations to real quantum computers'' & \citet{shahriyar2025advancements} & arXiv: abstract, p.~1 \\
+Review from diagnostics to surgery planning & \citet{sar2026quantum} & Published: title and abstract, p.~1 \\
+Ten COVID-19 studies; ``simulator-dominated evaluation'' & \citet{salehi2026hybrid} & Published: abstract, p.~1 \\
+Partial Fourier series; frequencies set by encoding gates & \citet{schuld2021effect} & arXiv v2: abstract, p.~1 \\
+Single Pauli-rotation encoding gives a degree-one series & \citet{schuld2021effect} & arXiv v2: p.~4; Eq.~(25), p.~5 \\
+Gradient non-zero to fixed precision exponentially unlikely in qubit count & \citet{mcclean2018barren} & Published: abstract, p.~1 \\
+Many barren-plateau-free models classically simulable after data acquisition & \citet{cerezo2025absence} & Published: abstract, p.~1 \\
+StronglyEntanglingLayers inspired by the circuit-centric classifier & \citet{schuld2020circuit}; PennyLane docs & arXiv v1: Sec.~III.A, p.~6; class docstring \\
+Parameter-shift: two additional evaluations per gate occurrence & \citet{schuld2019evaluating} & arXiv v1: p.~4 \\
+Reverse-mode gradient with $O(1)$ state vectors & \citet{jones2020efficient} & arXiv v1: abstract, p.~1; Sec.~2.3, p.~3 \\
+lightning.gpu is built on NVIDIA cuStateVec & \citet{asadi2024lightning} & arXiv: p.~5 \\
+Gate fusion in the forward and backward paths & \citet{kawase2026fast} & arXiv v2: abstract, p.~1 \\
+MedMNIST: standardised $28\times28$ images, official splits & \citet{yang2023medmnist} & Published: abstract, p.~1; p.~3 \\
+BreastMNIST from Al-Dhabyani et al.; PneumoniaMNIST from Kermany et al. & \citet{yang2023medmnist} & Published: Table~2, p.~4 \\
+780 breast ultrasound images & \citet{aldhabyani2020dataset} & Published: p.~1 \\
+Paediatric chest X-rays (5,232 training, 624 test) & \citet{kermany2018identifying} & Published: p.~7 \\
+WDBC: 569 instances, 30 features, introductory paper & \citet{wolberg1993wdbc}; \citet{street1993nuclear} & UCI dataset page (full text of Street et al.\ not checked) \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -643,10 +647,10 @@ WDBC: 569 instances, 30 features, introductory paper & \citet{wolberg1993wdbc}; 
 \toprule
 Statement in this report & Source & Where \\
 \midrule
-RRAM compute-in-memory computes within RRAM, eliminating data movement & \citet{wan2022neurram} & Abstract \\
-PTM predictive model cards & \citet{zhao2006ptm} & Title; cards from the PTM website \\
-ASAP7: 7\,nm predictive process design kit & \citet{clark2016asap7} & Title \\
-GT2N: open-source 2\,nm nanosheet PDK & \citet{jang2026gt2n} & Title \\
+RRAM compute-in-memory computes within RRAM, eliminating data movement & \citet{wan2022neurram} & Published: abstract, p.~1 \\
+PTM predictive model cards & \citet{zhao2006ptm} & Published: title, p.~1; cards from the PTM website \\
+ASAP7: 7\,nm predictive process design kit & \citet{clark2016asap7} & Published: title, p.~1 \\
+GT2N: open-source 2\,nm nanosheet PDK & \citet{jang2026gt2n} & Published: title, p.~1 \\
 Model-card collection with ASAP7, FreePDK3, GT3, GT2N, SKY130 and PTM & \citet{sjtu2025spicemodels} & README, Sec.~1 table \\
 SKY130: open PDK for SkyWater's 130\,nm node & \citet{skywater2020pdk} & Repository description \\
 SkipStack stack, mapping and verification chain & \citet{chakraborty2026skipstack} & \nolinkurl{docs/ARCHITECTURE.md}, Secs.~1--8 \\
