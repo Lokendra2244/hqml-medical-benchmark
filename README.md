@@ -52,7 +52,6 @@ extra/saved_states.py counts the full states autograd keeps for the backward pas
 results/              final results (clean run on an otherwise idle workstation), logs and CHANGES.md
 results_shared_load/  an earlier run made while other jobs were running: same accuracies, superseded timings
 reference_results/    first run on a 2-core cloud CPU (WDBC only), used as a reproducibility check
-sparx/                setup and run scripts for the lab's DGX Spark (prepared, not yet run)
 report/               LaTeX report, bibliography, generated tables/numbers and figures
 ```
 
@@ -66,9 +65,7 @@ report/               LaTeX report, bibliography, generated tables/numbers and f
   Data in Brief 28, 104863 (2020) and Kermany et al., Cell 172, 1122-1131 (2018) / Mendeley Data doi:10.17632/rscbjbr9sj.3.
   The `.npz` files are not stored here; `download_data.py` fetches them.
 
-Full references are in `report/references.bib`. To collect the cited papers' PDFs for proofreading (run it on a machine with your institute's
-network access): `python tools/fetch_reference_pdfs.py` (open-access copies automatically; `--open` opens the rest in
-the browser; `--check` and `--zip` afterwards).
+Full references are in `report/references.bib`.
 
 ## Use of AI tools
 

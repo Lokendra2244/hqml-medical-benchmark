@@ -17,3 +17,11 @@ report/*.fdb_latexmk
 report/*.fls
 report/*.synctex.gz
 report/overleaf.zip
+# never commit: the institute's logo is copyrighted (use it only in local builds), cited papers' PDFs,
+# lab-specific scripts with internal network details, and local helper tools
+report/figures/iiith_logo.jpg
+*logo*.jpg
+*logo*.png
+reference_pdfs/
+sparx/
+tools/
