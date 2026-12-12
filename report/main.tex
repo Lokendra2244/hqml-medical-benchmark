@@ -15,6 +15,7 @@
 \usepackage[round,sort]{natbib}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
+\usepackage{xurl}  % URLs may break at any character
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \input{generated/numbers.tex}  % every result quoted in the text; generated from results/*.csv
@@ -496,7 +497,8 @@ checked independently (Section~\ref{sec:ssarea}).
   \item I suggested NeuRRAM \citep{wan2022neurram}, a fabricated RRAM compute-in-memory chip, as a reference design for
         the analog crossbar dies.
   \item I pointed the team to open-source process design kits and predictive technology models for nodes below
-        130\,nm. The main branch now also re-simulates the crossbar circuits with the public PTM 65\,nm model cards
+        130\,nm, in particular a public collection of SPICE model cards that includes ASAP7 (7\,nm), FreePDK3 and
+        Georgia Tech nanosheet models (3\,nm and 2\,nm), SKY130 and PTM \citep{sjtu2025spicemodels}. The main branch now also re-simulates the crossbar circuits with the public PTM 65\,nm model cards
         \citep{zhao2006ptm}; the circuits were designed in the open SKY130 kit \citep{skywater2020pdk}, and the logic die
         is also laid out with the ASAP7 predictive 7\,nm kit \citep{clark2016asap7}.
   \item In design discussions I argued that silicon area, rather than energy, limits analog crossbars for large
@@ -643,6 +645,7 @@ Statement in this report & Source & Where \\
 RRAM compute-in-memory computes within RRAM, eliminating data movement & \citet{wan2022neurram} & Abstract \\
 PTM predictive model cards & \citet{zhao2006ptm} & Title; cards from the PTM website \\
 ASAP7: 7\,nm predictive process design kit & \citet{clark2016asap7} & Title \\
+Model-card collection with ASAP7, FreePDK3, GT3, GT2N, SKY130 and PTM & \citet{sjtu2025spicemodels} & README, Sec.~1 table \\
 SKY130: open PDK for SkyWater's 130\,nm node & \citet{skywater2020pdk} & Repository description \\
 SkipStack stack, mapping and verification chain & \citet{chakraborty2026skipstack} & \nolinkurl{docs/ARCHITECTURE.md}, Secs.~1--8 \\
 Sparsity: energy saved, small time gain and its cause & \citet{chakraborty2026skipstack} & \nolinkurl{sim/system/out/workload_*.json}; \nolinkurl{docs/ARCHITECTURE.md}, Sec.~9 \\
