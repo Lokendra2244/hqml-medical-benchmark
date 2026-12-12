@@ -1,0 +1,17 @@
+\begin{tabular}{rrrrrr}
+\toprule
+Qubits & Backprop CPU & Adjoint CPU & Param.-shift CPU & Backprop GPU & Adjoint GPU \\
+\midrule
+2 & 2.5 ms & 12.8 ms & 17.5 ms & 5.2 ms & 68.3 ms \\
+4 & 4.5 ms & 22.8 ms & 59.4 ms & 8.9 ms & 122.0 ms \\
+6 & 7.5 ms & 36.7 ms & 137.3 ms & 15.4 ms & 181.3 ms \\
+8 & 10.2 ms & 44.9 ms & 288.9 ms & 15.0 ms & 256.1 ms \\
+10 & 17.3 ms & 63.7 ms & 756.6 ms & 28.4 ms & 346.6 ms \\
+12 & 50.1 ms & 125.7 ms & 1.76 s & 75.6 ms & 433.8 ms \\
+14 & 176.9 ms & 315.6 ms & 12.14 s & 295.2 ms & 701.3 ms \\
+16 & 639.4 ms & 1.18 s & -- & 1.33 s & 1.50 s \\
+18 & 5.54 s & 8.72 s & -- & 5.95 s & 5.20 s \\
+20 & 26.60 s & 73.54 s & -- & -- & 22.08 s \\
+22 & -- & -- & -- & -- & 100.93 s \\
+\bottomrule
+\end{tabular}

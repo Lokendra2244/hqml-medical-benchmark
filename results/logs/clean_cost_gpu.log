@@ -1,0 +1,25 @@
+2026-12-07 19:23:17 start cost_gpu
+backprop_gpu n= 2          5.2 ms/step   extra memory     135.9 MiB
+backprop_gpu n= 4          8.9 ms/step   extra memory     135.9 MiB
+backprop_gpu n= 6         15.4 ms/step   extra memory     135.9 MiB
+backprop_gpu n= 8         15.0 ms/step   extra memory     135.9 MiB
+backprop_gpu n=10         28.4 ms/step   extra memory     141.9 MiB
+backprop_gpu n=12         75.6 ms/step   extra memory     165.9 MiB
+backprop_gpu n=14        295.2 ms/step   extra memory     255.9 MiB
+backprop_gpu n=16       1325.1 ms/step   extra memory     845.9 MiB
+backprop_gpu n=18       5945.4 ms/step   extra memory    2919.9 MiB
+backprop_gpu n=20  FAILED: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity of 5.66 GiB of which 94.62 MiB is free. Including non-PyTorch memory, this process has 5.11 GiB mem
+adjoint_gpu  n= 2         68.3 ms/step   extra memory     157.9 MiB
+adjoint_gpu  n= 4        122.0 ms/step   extra memory     157.9 MiB
+adjoint_gpu  n= 6        181.3 ms/step   extra memory     157.9 MiB
+adjoint_gpu  n= 8        256.1 ms/step   extra memory     157.9 MiB
+adjoint_gpu  n=10        346.6 ms/step   extra memory     157.9 MiB
+adjoint_gpu  n=12        433.8 ms/step   extra memory     157.9 MiB
+adjoint_gpu  n=14        701.3 ms/step   extra memory     161.9 MiB
+adjoint_gpu  n=16       1503.8 ms/step   extra memory     175.9 MiB
+adjoint_gpu  n=18       5198.2 ms/step   extra memory     297.9 MiB
+adjoint_gpu  n=20      22084.3 ms/step   extra memory     717.9 MiB
+adjoint_gpu  n=22     100930.2 ms/step   extra memory    2397.9 MiB
+adjoint_gpu  n=24  FAILED: RuntimeError: [/project/pennylane_lightning/core/utils/cuda_utils/DataBuffer.hpp][Line:68][Method:DataBuffer]: Error in PennyLane Lightning: out of memory
+saved results/sim_cost_gpu.csv
+2026-12-07 19:33:32 exit 0

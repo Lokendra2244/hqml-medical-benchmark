@@ -1,0 +1,19 @@
+# datasets: fetched by download_data.py (CC BY 4.0, MD5-checked)
+data/*.npz
+# local environments and caches
+.venv/
+__pycache__/
+*.pyc
+# local assistant configuration (not part of the study)
+CLAUDE.md
+# LaTeX build files
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.fdb_latexmk
+report/*.fls
+report/*.synctex.gz
+report/overleaf.zip

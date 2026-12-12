@@ -1,0 +1,41 @@
+2026-12-07 18:43:36 start ablation
+machine: {
+  "os": "Linux-7.2.3-1.el9.elrepo.x86_64-x86_64-with-glibc2.34",
+  "python": "3.12.16",
+  "cpu": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "logical_cores": 64,
+  "ram_gb": 32.7,
+  "torch": "2.15.0+cu132",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 3050",
+  "gpu_mem_gb": 6.08,
+  "pennylane": "0.45.1"
+}
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 2 --layers 1 --no_refs --tag _abl_q2_L1 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 2 --layers 2 --no_refs --tag _abl_q2_L2 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 2 --layers 4 --no_refs --tag _abl_q2_L4 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 4 --layers 1 --no_refs --tag _abl_q4_L1 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 4 --layers 2 --no_refs --tag _abl_q4_L2 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 4 --layers 4 --no_refs --tag _abl_q4_L4 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 6 --layers 1 --no_refs --tag _abl_q6_L1 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 6 --layers 2 --no_refs --tag _abl_q6_L2 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 6 --layers 4 --no_refs --tag _abl_q6_L4 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 8 --layers 1 --no_refs --tag _abl_q8_L1 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 8 --layers 2 --no_refs --tag _abl_q8_L2 --threads 8 --out results
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 --heads vqc mlp_matched --qubits 8 --layers 4 --no_refs --tag _abl_q8_L4 --threads 8 --out results
+ablation: 12 configurations done (timings are approximate: 1 ran in parallel)
+
+all done in 4.5 min. Open results/SUMMARY.md
+2026-12-07 18:48:04 exit 0

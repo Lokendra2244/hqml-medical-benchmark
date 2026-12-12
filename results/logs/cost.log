@@ -1,0 +1,9 @@
+2026-12-07 16:26:58 start; load 11.11 11.27 11.91, spectre 10
+2026-12-07 16:37:34 GPU sweep exit 0
+2026-12-07 16:37:34 CPU sweep exit 0
+wrote results/SUMMARY.md and figures in results/figures
+2026-12-07 16:37:36 report rebuilt
+2026-12-07 16:38:25 CPU rerun start; load 11.85 12.37 12.52, spectre 10
+2026-12-07 16:40:29 GPU rerun (process-based NVML sampler) start; load 22.63 16.08 13.84
+2026-12-07 16:52:09 GPU rerun exit 0
+2026-12-07 17:11:34 CPU rerun exit 0

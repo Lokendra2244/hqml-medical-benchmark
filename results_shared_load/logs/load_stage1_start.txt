@@ -1,0 +1,4 @@
+ 15:46:23 up 11 days, 22:14,  3 users,  load average: 11.32, 11.39, 11.19
+utilization.gpu [%], memory.used [MiB]
+19 %, 472 MiB
+ 15:56:27 up 11 days, 22:25,  3 users,  load average: 19.06, 19.05, 15.91

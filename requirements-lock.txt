@@ -1,0 +1,15 @@
+# Exact versions used for every result in results/ (lab workstation, Python 3.12.16, Linux x86_64, CUDA 13 driver).
+# The CUDA build of PyTorch comes from the PyTorch index; on another platform pick the matching build of torch 2.15.0.
+--extra-index-url https://download.pytorch.org/whl/cu132
+torch==2.15.0
+pennylane==0.45.1
+pennylane-lightning==0.45.0
+pennylane-lightning-gpu==0.45.0
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+psutil==7.2.2
+medmnist==3.0.2
+nvidia-ml-py==13.615.71

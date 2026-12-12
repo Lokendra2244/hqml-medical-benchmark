@@ -1,0 +1,564 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\input{generated/numbers.tex}  % every result quoted in the text; generated from results/*.csv
+\newcommand{\RepoLink}{\url{https://github.com/Lokendra2244/hqml-medical-benchmark}}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,breaklines=true,frame=single,framerule=0.3pt,xleftmargin=2pt}
+
+\begin{document}
+
+% ===================================================================== title page
+\begin{titlepage}
+\centering
+\IfFileExists{figures/iiith_logo.jpg}{\includegraphics[width=0.42\textwidth]{figures/iiith_logo.jpg}\par\vspace{1.2cm}}{\vspace*{3cm}}
+{\Large Independent Study Report\par}
+\vspace{1cm}
+{\LARGE\bfseries Implementing a Hybrid Classical-Quantum Machine Learning Model on Medical Data\par}
+\vspace{0.4cm}
+{\large A parameter-matched benchmark and a measurement of simulation cost\par}
+\vspace{2cm}
+{\large Submitted by\par}
+\vspace{0.2cm}
+{\Large Lokendra Singh Kanawat\par}
+\vspace{1.2cm}
+{\large Advisor\par}
+\vspace{0.2cm}
+{\Large Prof.\ Priyesh Shukla\par}
+\vfill
+{\large International Institute of Information Technology, Hyderabad\par}
+\vspace{0.3cm}
+{\large December 2026\par}
+\vspace{0.6cm}
+{\small Code, data pointers and every result: \RepoLink\par}
+\end{titlepage}
+
+% ===================================================================== abstract
+\begin{abstract}
+This study implements a hybrid classical-quantum classifier in PyTorch and PennyLane: a classical encoder feeding a
+4-qubit variational quantum circuit (VQC). The classifier is evaluated on the Wisconsin Diagnostic Breast Cancer
+dataset (\WdbcN{} patients) and on two MedMNIST image datasets, against classical heads of matched size that share its
+encoder and readout. Over \WdbcSeeds{} seeds, the hybrid model reached \WdbcVqcAcc\% $\pm$ \WdbcVqcAccSD\% test
+accuracy and \WdbcVqcAuc{} AUC. A classical head of equal size scored \WdbcMlpAcc\% and \WdbcMlpAuc, removing
+entanglement from the circuit gave \WdbcNoentAcc\%, and logistic regression scored \WdbcLogregAcc\%. Across
+\AblConfigs{} circuit sizes (2--8 qubits, 1--4 layers), the VQC's AUC was below that of its matched classical head
+\AblNeg{} times out of \AblConfigs. On BreastMNIST and PneumoniaMNIST no head was consistently best, and
+\ImgCollapsed{} of \ImgRuns{} image runs collapsed to predicting a single class. Simulating the quantum layer took
+\WdbcTimeRatio$\times$ more time per epoch than the classical head at 4 qubits. On a 6\,GB RTX 3050, backpropagation
+through the state vector ran out of memory at \FailBpGpu{} qubits and the adjoint method at \FailAdjGpu; a memory model
+fitted to the GPU run at \KFitN{} qubits predicted a separate \MaxBpCpu-qubit CPU measurement to within \PredErr\%.
+The results do not support a quantum advantage on these tasks. They do provide a controlled benchmark and a measured
+cost model for hybrid quantum machine learning. Every number in this report is generated from the result files in the
+accompanying repository.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ===================================================================== 1
+\section{Introduction}
+This independent study builds a hybrid classical-quantum classifier in PyTorch \citep{paszke2019pytorch} and PennyLane
+\citep{bergholm2018pennylane} and tests it on medical diagnosis data. It tests the quantum layer against classical layers
+given the same parameter budget.
+
+A classical neural network compresses the patient record or image into a few features. A variational quantum circuit
+(VQC) then encodes those features as qubit rotations and processes them in a $2^n$-dimensional Hilbert space. The hope
+is that the quantum layer captures correlations that a classical layer of similar size would miss.
+
+That hope has to be tested with controls. In a large benchmark, \citet{bowles2024better} found that ``overall,
+out-of-the-box classical machine learning models outperform the quantum classifiers'', while in a literature exercise of
+their own, about 40\% of 55 arXiv papers containing ``quantum machine learning'' and ``outperform'' claimed that a quantum
+model outperforms a classical one. The experiments here are therefore built around controls: every model shares the same
+encoder and readout, and only the quantum layer is swapped out.
+
+\paragraph{Objectives.}
+\begin{enumerate}[nosep]
+  \item Survey the literature on hybrid quantum-classical machine learning for medical data.
+  \item Implement a hybrid classical-quantum model (classical encoder + VQC) and purely classical counterparts.
+  \item Produce results that could be published, judged on diagnostic accuracy, parameter efficiency and cost.
+\end{enumerate}
+
+\paragraph{Contributions.}
+\begin{itemize}[nosep]
+  \item A PyTorch + PennyLane implementation of a hybrid classifier for tabular records (WDBC) and $28\times28$ medical
+        images (MedMNIST).
+  \item A controlled benchmark of four interchangeable heads (an entangling VQC, the same VQC without entanglement, a
+        classical MLP with a matched parameter count, and no head), over several seeds, with logistic-regression and
+        SVM references \citep{pedregosa2011scikit}.
+  \item An ablation over qubit count (2--8) and circuit depth (1--4 layers).
+  \item Measurements of the time and memory needed to train the quantum layer in simulation, for three gradient methods,
+        on a CPU and a GPU, with a memory model checked against a measurement it was not fitted to.
+\end{itemize}
+
+% ===================================================================== 2
+\section{Literature survey}
+\label{sec:lit}
+Appendix~\ref{app:sources} lists, for every statement about the literature below, the place in the source where it can be
+checked.
+
+\subsection{Hybrid architectures for medical data}
+\citet{mari2020transfer} extend transfer learning to hybrid networks: ``a pre-trained classical network is modified and
+augmented by a final variational quantum circuit''. Their \emph{dressed quantum circuit} places a trainable classical
+layer before and after the quantum circuit, and in classical-to-quantum (CQ) transfer learning the truncated pre-trained
+network acts as a feature extractor. \citet{azevedo2022quantum} apply quantum transfer learning to breast cancer
+detection. \citet{sunkel2023hybrid} use hybrid quantum transfer learning, with a ResNet18 feature extractor and a quantum
+circuit, to classify lung CT scans as COVID-19, community-acquired pneumonia or normal, and also report experiments on
+PneumoniaMNIST and OrganAMNIST. For images in general, \citet{zaman2024comparative} compare a quantum convolutional
+network, a quanvolutional network and a quantum ResNet on a four-class subset of MNIST digits.
+
+Reviews map the field. \citet{shahriyar2025advancements} give an overview of recent QML studies for medical image
+classification and stress the need to move ``from simulations to real quantum computers''. \citet{sar2026quantum} review
+quantum machine learning across medical image analysis, from diagnostics to surgery planning. \citet{salehi2026hybrid}
+survey ten hybrid quantum-classical COVID-19 imaging studies and name ``simulator-dominated evaluation'' as a key
+limitation.
+
+\subsection{What limits variational circuits}
+\begin{itemize}[nosep]
+  \item \emph{Encoding sets expressivity.} A quantum model can be written ``as a partial Fourier series in the data, where
+        the accessible frequencies are determined by the nature of the data encoding gates'' \citep{schuld2021effect}. A
+        single Pauli-rotation encoding of one input gives a Fourier series of degree one. In the model studied here,
+        each input enters through exactly one such rotation.
+  \item \emph{Barren plateaus.} For a wide class of parameterised circuits, the probability that the gradient along a
+        reasonable direction is non-zero to a fixed precision is exponentially small in the number of qubits
+        \citep{mcclean2018barren}.
+  \item \emph{Trainable is often simulable.} \citet{cerezo2025absence} collect evidence, case by case, that many commonly
+        used models whose loss landscapes avoid barren plateaus can also be simulated classically, provided some
+        classical data is first collected from a quantum device.
+\end{itemize}
+
+\subsection{Benchmarking practice}
+\citet{bowles2024better} test 12 popular QML models on 6 binary classification tasks used to create 160 datasets. They
+find that out-of-the-box classical models outperform the quantum classifiers overall, and that removing entanglement often
+gives as good or better performance, ``suggesting that `quantumness' may not be the crucial ingredient for the small
+learning tasks considered here''. \citet{kolle2023disentangling} conclude that in hybrid transfer learning ``classical
+components significantly influence classification'', a contribution often ascribed to the quantum element.
+
+These papers point to the controls a credible study needs: the same encoder and readout, a classical layer of equal size
+in place of the VQC, a variant without entanglement, and several seeds. This study builds in all four.
+
+\subsection{Key works}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.25\textwidth}}
+\toprule
+Work & Contribution & Use here \\
+\midrule
+\citet{mari2020transfer} & Dressed quantum circuit; CQ transfer learning & Architecture template \\
+\citet{schuld2020circuit} & Circuit-centric classifier, strongly entangling circuits & Inspires the VQC layer \\
+\citet{schuld2021effect} & Quantum models as partial Fourier series & Limits of single encoding \\
+\citet{mcclean2018barren} & Barren plateaus & Keeps the quantum layer small \\
+\citet{cerezo2025absence} & Barren-plateau-free models often classically simulable & Frames advantage claims \\
+\citet{bowles2024better} & Large QML benchmark; entanglement often unnecessary & Matched and no-entanglement controls \\
+\citet{kolle2023disentangling} & Classical parts influence hybrid transfer learning & Shared-encoder design \\
+\citet{azevedo2022quantum} & Quantum transfer learning for breast cancer detection & Closest breast-cancer precedent \\
+\citet{sunkel2023hybrid} & Hybrid transfer learning for COVID-19 CT; MedMNIST runs & Medical-imaging precedent \\
+\citet{yang2023medmnist} & MedMNIST v2 benchmark & Image datasets and splits \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ===================================================================== 3
+\section{Method}
+\label{sec:method}
+Every model shares one classical encoder and one linear readout. Only the head between them changes, so any difference
+in results comes from the head (Figure~\ref{fig:pipeline}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.45cm, box/.style={draw, rounded corners=2pt, align=center, font=\small,
+  minimum height=1.0cm, inner sep=4pt}, >={Stealth[length=2mm]}]
+\node[box] (x) {Input $x$\\[-1pt]{\footnotesize record or image}};
+\node[box, right=of x] (e) {Encoder $E$\\[-1pt]{\footnotesize MLP or CNN, $\to 4$}};
+\node[box, right=of e] (b) {$\theta=\pi\,\sigma(z)$\\[-1pt]{\footnotesize angles in $[0,\pi]$}};
+\node[box, right=of b, fill=blue!8] (h) {Head ($n=4$)\\[-1pt]{\footnotesize VQC $\mid$ VQC no-ent.}\\[-3pt]{\footnotesize MLP matched $\mid$ none}};
+\node[box, right=of h] (r) {Readout\\[-1pt]{\footnotesize $4\to1$, sigmoid}};
+\draw[->] (x) -- (e); \draw[->] (e) -- node[above,font=\footnotesize]{$z$} (b); \draw[->] (b) -- (h); \draw[->] (h) -- (r);
+\end{tikzpicture}
+\caption{The pipeline. Encoder, bridge and readout are shared; only the shaded head changes between models.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Data}
+\emph{WDBC.} The tabular experiments use the Wisconsin Diagnostic Breast Cancer dataset \citep{wolberg1993wdbc}:
+\WdbcN{} patients (\WdbcMalig{} malignant, \WdbcBenign{} benign), each described by \WdbcFeat{} features of cell nuclei
+measured from a digitised fine-needle aspirate of a breast mass \citep{street1993nuclear}. The copy shipped with
+scikit-learn is used. For each seed, a fresh stratified 60/20/20 train/validation/test split is drawn, and features are
+standardised with training-set statistics only. Malignant is the positive class.
+
+\emph{MedMNIST.} The image experiments use two MedMNIST v2 datasets of $28\times28$ images with their official
+train/validation/test splits \citep{yang2021medmnist,yang2023medmnist}, from the MedMNIST+ release on Zenodo
+\citep{yang2024medmnistplus}. BreastMNIST has \BreastTotal{} breast ultrasound images collected by
+\citet{aldhabyani2020dataset} (\BreastTrain/\BreastVal/\BreastTest), of which \BreastTestPos\% of the test set is
+malignant. PneumoniaMNIST has \PneuTotal{} paediatric chest X-rays from \citet{kermany2018identifying,kermany2018dataset}
+(\PneuTrain/\PneuVal/\PneuTest); pneumonia makes up \PneuTrainPos\% of the training set but \PneuTestPos\% of the test set.
+Pixels are scaled to $[0,1]$ and standardised with training-set statistics. Malignant and pneumonia are the positive
+classes. All three datasets are licensed CC BY 4.0.
+
+\subsection{Hybrid model}
+\begin{itemize}[nosep]
+  \item \emph{Encoder.} Tabular: MLP $30\to16\to4$ with ReLU. Images: two $3\times3$ convolutions (8 and 16 channels,
+        each followed by $2\times2$ max-pooling), then fully connected layers $784\to32\to4$.
+  \item \emph{Bridge.} The 4 encoder outputs $z$ become rotation angles $\theta=\pi\,\mathrm{sigmoid}(z)\in[0,\pi]$.
+  \item \emph{VQC.} Qubit $i$ is rotated by $R_Y(\theta_i)$ (angle embedding). Two strongly entangling layers follow
+        (PennyLane's \texttt{StronglyEntanglingLayers}, inspired by the circuit-centric classifier of
+        \citet{schuld2020circuit}); each applies a general rotation to every qubit, then a ring of CNOTs. The circuit
+        outputs $\langle Z_i\rangle$ for each qubit: 4 values in $[-1,1]$ from 24 trainable angles.
+  \item \emph{Readout.} A linear layer $4\to1$ followed by a sigmoid gives the probability of disease.
+\end{itemize}
+\begin{equation}
+\hat y(x)=\sigma\Big(b+\sum_{i=1}^{4}w_i\,\langle 0|\,S(\theta)^\dagger U(\phi)^\dagger Z_i\,U(\phi)\,S(\theta)\,|0\rangle\Big),
+\qquad \theta=\pi\,\mathrm{sigmoid}(E(x)),
+\end{equation}
+where $E$ is the encoder, $S(\theta)$ the angle embedding and $U(\phi)$ the two entangling layers.
+
+\subsection{Control heads and references}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}X}
+\toprule
+Head & What it computes & Head params & Question it answers \\
+\midrule
+\texttt{vqc} & Angle embedding + 2 strongly entangling layers & \WdbcVqcHeadParams & Proposed hybrid model \\
+\texttt{vqc\_noent} & Same rotations, every CNOT removed (product state) & \WdbcNoentHeadParams & Does entanglement help? \\
+\texttt{mlp\_matched} & Classical tanh MLP $4\to2\to4$ & \WdbcMlpHeadParams & Does an equal-size classical layer do as well? \\
+\texttt{none} & $\tanh(z)$ passed straight to the readout & \WdbcNoheadHeadParams & Is any head needed? \\
+\bottomrule
+\end{tabularx}
+\end{center}
+On WDBC the full models have \WdbcVqcParams, \WdbcNoentParams, \WdbcMlpParams{} and \WdbcNoheadParams{} trainable
+parameters. Logistic regression and an RBF-kernel SVM \citep{pedregosa2011scikit}, trained on the same split, serve as
+off-the-shelf references.
+
+\subsection{Training and evaluation}
+All heads use the same training: Adam \citep{kingma2015adam} with learning rate $5\times10^{-3}$, batch size 32, binary
+cross-entropy, up to 100 epochs. Training stops when validation loss has not improved for 15 epochs, and the best
+validation weights are restored. Each WDBC configuration runs with \WdbcSeeds{} seeds (0--9); the seed sets the split and
+the initialisation. The image datasets run with \BreastSeeds{} seeds (0--4) and at most 60 epochs (BreastMNIST) or 30
+(PneumoniaMNIST); their splits are fixed, so the seed sets only the initialisation and batch order. The ablation repeats
+\texttt{vqc} and \texttt{mlp\_matched} for $n\in\{2,4,6,8\}$ qubits and $L\in\{1,2,4\}$ layers with \AblSeeds{} seeds.
+Test metrics are accuracy, ROC AUC, F1, sensitivity and specificity at a 0.5 threshold. The VQC is simulated exactly
+(no shot noise) with PennyLane's \texttt{default.qubit} and PyTorch backpropagation.
+
+\emph{Platform.} All results come from one lab workstation: an \EnvCpu{} (32 cores), \EnvRam\,GB of RAM and an NVIDIA
+\EnvGpu{} with \EnvGpuMem\,GB, running Python \EnvPython, PyTorch \EnvTorch{} and PennyLane \EnvPennylane. Training ran
+on the CPU with 8 threads per run. All timings come from a run on the otherwise idle workstation; it reproduced every
+accuracy and AUC of an earlier run made under load (\ReproLoadedSame{} of \ReproLoadedN{} runs identical). The WDBC
+results also reproduce an earlier run on a 2-core cloud CPU: \ReproRefBenchSame{} of \ReproRefBenchN{} benchmark runs and
+\ReproRefAblSame{} of \ReproRefAblN{} ablation runs match it exactly, and the others differ by at most one test patient.
+
+\subsection{Simulation-cost protocol}
+\label{sec:costmethod}
+One training step of the VQC layer alone (batch 16, 2 layers; forward and backward) was timed, each qubit count in a
+fresh process, median of 3 steps after one warm-up step. Three gradient methods were compared:
+\begin{itemize}[nosep]
+  \item \emph{Backprop}: PyTorch autograd through \texttt{default.qubit}, on CPU or CUDA tensors.
+  \item \emph{Adjoint}: \texttt{lightning.qubit} on the CPU and \texttt{lightning.gpu} on the GPU
+        \citep{asadi2024lightning}, the latter built on NVIDIA cuStateVec \citep{bayraktar2023cuquantum}. The method
+        computes the gradient in reverse with a constant number of state vectors \citep{jones2020efficient}.
+  \item \emph{Parameter-shift}: two additional circuit evaluations per gate in which a parameter appears
+        \citep{schuld2019evaluating}; the only one of the three that can be evaluated on a quantum device.
+\end{itemize}
+CPU memory is the extra peak resident memory of the process. GPU memory is the peak memory in use on the device above
+its level before the process started (NVML, sampled every 2\,ms from a separate process during the warm-up step); for
+backprop, PyTorch's allocator peak is also recorded. Each point ran under a 12\,GiB memory cap; a point that runs out of
+memory or takes more than 1200\,s is recorded as a failure, and the sweep for that method stops there.
+
+% ===================================================================== 4
+\section{Results: classification}
+\subsection{WDBC}
+The hybrid VQC reaches \WdbcVqcAcc\% $\pm$ \WdbcVqcAccSD\% test accuracy (AUC \WdbcVqcAuc). That is no better than any
+classical control and \WdbcVqcBelowBest{} points below logistic regression, the best model (Figure~\ref{fig:wdbc},
+Table~\ref{tab:wdbc}). All models land between \WdbcAccLow\% and \WdbcAccHigh\% accuracy, so differences are small.
+Within that band, removing entanglement or replacing the circuit with a \WdbcMlpHeadParams-parameter classical layer never
+hurts, and \WdbcVqcLowAucCount{} of the VQC's seeds (\WdbcVqcLowAucSeeds) finish below 0.96 AUC.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figures/fig_wdbc.pdf}
+\caption{WDBC test accuracy and AUC over \WdbcSeeds{} seeds. Dots are seeds; marker and bar are mean $\pm$ 1 SD; the
+dashed line is the hybrid VQC mean. Source: \texttt{results/wdbc\_benchmark.csv}.}
+\label{fig:wdbc}
+\end{figure}
+
+\begin{table}[ht]
+\centering\caption{WDBC test metrics, mean $\pm$ SD over \WdbcSeeds{} seeds. Epochs include the 15 patience epochs.}
+\label{tab:wdbc}\resizebox{\textwidth}{!}{\input{generated/tab_wdbc.tex}}
+\end{table}
+
+The quantum head is expensive even at 4 qubits: it takes \WdbcTimeRatio$\times$ longer per epoch than the matched
+classical head (\WdbcVqcMs\,ms against \WdbcMlpMs\,ms) and runs \WdbcEpochExtra\% more epochs before stopping.
+
+\paragraph{Paired comparisons.} Each seed uses the same split for every model, so differences are tested in pairs
+(Table~\ref{tab:paired}). No comparison favours the VQC. Removing its CNOTs raises accuracy by \PairNoentDAccAbs{} points
+($p=\PairNoentPAcc$), in line with \citet{bowles2024better}. The $p$-values are not corrected for multiple comparisons.
+
+\begin{table}[ht]
+\centering\caption{Hybrid VQC minus each model on WDBC (negative = VQC worse), paired over \WdbcSeeds{} seeds.}
+\label{tab:paired}\resizebox{\textwidth}{!}{\input{generated/tab_wdbc_paired.tex}}
+\end{table}
+
+\subsection{Medical images: BreastMNIST and PneumoniaMNIST}
+No head is best on both image datasets (Figure~\ref{fig:images}, Table~\ref{tab:images}). With the shared training
+settings, \ImgCollapsed{} of the \ImgRuns{} image runs collapsed: the model gave almost the same output for every test
+image (AUC \ImgCollapsedAucLo--\ImgCollapsedAucHi) and predicted only the larger class. How often this happened depended
+on the head, and it drives most of the differences between the means.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figures/fig_images.pdf}
+\caption{Image datasets, \BreastSeeds{} seeds per head; (collapsed/total) after each name, where a run counts as
+collapsed if its AUC is within 0.03 of 0.5. Solid line: what a one-class model scores (accuracy = share of the larger
+class; AUC = 0.5). Dashed line: hybrid VQC mean. Source: \texttt{results/\{breast,pneumonia\}mnist\_benchmark.csv}.}
+\label{fig:images}
+\end{figure}
+
+\emph{BreastMNIST.} The hybrid VQC trained on all \BreastSeeds{} seeds and has the best mean, \BreastVqcAcc\% accuracy
+and AUC \BreastVqcAuc. Each control collapsed to ``benign'' on \BreastMlpCollapsed{} of \BreastSeeds{} seeds, so paired
+$t$-tests favour the VQC by \BreastPairDAccLo--\BreastPairDAccHi{} accuracy points ($p=\BreastPairPAccLo$--\BreastPairPAccHi).
+Among the runs that trained, the AUCs overlap: \BreastVqcTrLo--\BreastVqcTrHi{} for the VQC,
+\BreastNoentTrLo--\BreastNoentTrHi{} without entanglement and \BreastNoheadTrLo--\BreastNoheadTrHi{} with no head.
+
+\emph{PneumoniaMNIST.} Here the VQC collapsed on \PneuVqcCollapsed{} seed and the matched classical head on
+\PneuMlpCollapsed, while the no-entanglement VQC and no head never did. The no-entanglement VQC has the best mean
+(\PneuNoentAcc\%, AUC \PneuNoentAuc) against \PneuVqcAcc\% and \PneuVqcAuc{} for the VQC; neither difference is
+significant ($p=\PneuPairNoentPAcc$ and \PneuPairNoentPAuc). Among the runs that trained, the VQC's AUC
+(\PneuVqcTrLo--\PneuVqcTrHi) is in the range of the no-entanglement VQC (\PneuNoentTrLo--\PneuNoentTrHi) and no head
+(\PneuNoheadTrLo--\PneuNoheadTrHi). Every model flags nearly all pneumonia cases but misses many normal X-rays, as
+expected when pneumonia is \PneuTrainPos\% of the training set but \PneuTestPos\% of the test set.
+
+\begin{table}[ht]
+\centering\caption{Image datasets, mean $\pm$ SD over \BreastSeeds{} seeds, collapsed runs included.}
+\label{tab:images}\resizebox{\textwidth}{!}{\input{generated/tab_images.tex}}
+\end{table}
+
+Per epoch the VQC took \BreastTimeRatio$\times$ (BreastMNIST) and \PneuTimeRatio$\times$ (PneumoniaMNIST) as long as the
+matched classical head; the CNN encoder takes a larger share of the time than on WDBC. The cause of the collapsed runs
+was not investigated. Class weighting, a learning rate tuned per head or a longer patience are the obvious checks; until
+then, the image results measure how reliably each head trains with shared settings more than how well it classifies.
+
+% ===================================================================== 5
+\section{Results: ablation over qubits and depth}
+A wider or deeper circuit does not change the picture. In \AblNeg{} of the \AblConfigs{} sizes tested, the VQC's AUC is
+below that of a classical head with matched parameters (Figure~\ref{fig:ablation}, Table~\ref{tab:ablation}).
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figures/fig_ablation.pdf}
+\caption{VQC minus parameter-matched classical head on WDBC, mean of \AblSeeds{} seeds. Below zero: VQC worse. Source:
+\texttt{results/wdbc\_benchmark\_abl\_q*\_L*.csv}.}
+\label{fig:ablation}
+\end{figure}
+
+The AUC gap ranges from \AblAucGapLo{} to \AblAucGapHi{} with the same sign in every configuration. A sign test over the
+\AblConfigs{} would give $p\approx\AblSignP$, but the configurations share seeds and splits, so this is a consistent
+pattern rather than an exact $p$-value. Accuracy differences stay within $\pm$\AblAccAbsMax{} points (one patient of the
+114 in the test set is \AblOnePatient{} points), with no trend in qubit count or depth. The VQC reaches similar accuracy at
+the 0.5 threshold but ranks patients by risk less well. Time per epoch for the VQC head rises from \AblVqcSLo\,s (2
+qubits, 1 layer) to \AblVqcSHi\,s (8 qubits, 4 layers), while the classical head stays near \AblMlpS\,s.
+
+% ===================================================================== 6
+\section{Results: the cost of simulating the quantum layer}
+On classical hardware, memory rather than arithmetic limits the quantum layer (Figure~\ref{fig:cost}). Backpropagation
+through the state vector is the fastest gradient method on the CPU, but it keeps about \KFit{} full states of $2^n$
+amplitudes per qubit for the backward pass, so its memory grows about \BpGpuGrowth$\times$ for every two qubits added. On
+the 6\,GB RTX 3050 it runs out of memory at \FailBpGpu{} qubits; the adjoint method reaches \MaxAdjGpu.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figures/fig_cost.pdf}
+\caption{One VQC training step (batch 16, 2 layers), median of 3 steps, on the otherwise idle workstation. Solid: CPU
+(16 threads); dashed: RTX 3050. Memory is host memory for CPU methods and GPU memory for GPU methods. Crosses mark the
+first size that failed (Table~\ref{tab:fail}). Sources: \texttt{results/sim\_cost.csv}, \texttt{results/sim\_cost\_gpu.csv}.}
+\label{fig:cost}
+\end{figure}
+
+On the CPU, backprop was the fastest method at every size. The GPU did not speed backprop up: on the RTX 3050 it was
+\GpuBpSlowSixteen$\times$ slower than on the CPU at 16 qubits and \GpuBpSlowEighteen\% slower at 18. Adjoint gained from
+the GPU only at the largest sizes, running \GpuAdjFastEighteen$\times$ faster than on the CPU at 18 qubits and
+\GpuAdjFastTwenty$\times$ faster at 20.
+
+\subsection{Memory and the qubit limit}
+Backprop's memory is $k$ complex128 states of $2^n$ amplitudes per qubit and sample:
+\begin{equation}
+M_{\mathrm{backprop}} \approx k\, n\, B\, 2^{n} \times 16\ \text{bytes}, \qquad k \le 1+2L,
+\end{equation}
+where $B$ is the batch size. The upper bound counts every gate: the circuit has $(1+2L)\,n$ gates ($n$ embedding
+rotations, plus $n$ rotations and $n$ CNOTs per layer), so if each saved its input state, $k$ would be $1+2L=5$.
+
+The runs keep fewer states. On the GPU, PyTorch's allocator peaked at \BpGpuAllocSixteen\,GB at 16 qubits and
+\BpGpuAllocEighteen\,GB at 18, which is $k=\KFit$; the CPU's extra memory at 18 and 20 qubits gives $k=\KCpuEighteen$
+and \KCpuTwenty. Recording the tensors that autograd saves shows where this comes from: the forward pass keeps $2n+1$ full
+states ($k\approx$ \SavedKLo--\SavedKHi{} at 8 to 12 qubits), and removing every CNOT leaves that count unchanged at
+\SavedSameN{} qubits, so the CNOTs store no state (\texttt{extra/saved\_states.py}). With $k=\KFit$, the formula predicts
+\PredCpuTwenty\,GB for the CPU at 20 qubits against \MeasCpuTwenty\,GB measured, \PredErr\% high. At batch 16:
+\begin{itemize}[nosep]
+  \item \emph{RTX 3050, 6\,GB.} Backprop ran to \MaxBpGpu{} qubits (\BpGpuDevEighteen\,GB of GPU memory) and ran out of
+        memory at \FailBpGpu. Adjoint ran to \MaxAdjGpu{} qubits (\AdjGpuDevTwentyTwo\,GB) and ran out at \FailAdjGpu: it
+        kept about \AdjGpuCopies{} copies of the state.
+  \item \emph{CPU, \EnvRam\,GB of RAM.} Backprop ran to \MaxBpCpu{} qubits with \BpCpuMemTwenty\,GB of extra memory.
+        Adjoint stayed under 1\,GB at 20 qubits but needed more than 300\,s per step at \FailAdjCpu, beyond the time limit.
+\end{itemize}
+Adjoint trades time for memory: on the CPU it used \AdjCpuMemTwenty\,GB at 20 qubits, about \AdjBpMemRatio$\times$ less
+than backprop, but each step took \AdjCpuSTwenty\,s against \BpCpuSTwenty\,s. Parameter-shift is the slowest by far:
+\PsSFourteen\,s per step at 14 qubits, \PsBpRatio$\times$ backprop.
+
+% ===================================================================== 7
+\section{Discussion}
+The hybrid model works, but on WDBC it adds cost without adding accuracy. Every control matched or beat it there, while
+the quantum layer needed about \WdbcTimeRatioRound$\times$ more time per epoch. On the image datasets no head was
+consistently best.
+
+\paragraph{Where the accuracy comes from.} The classical encoder does the work. Removing the head entirely gives the same
+\WdbcNoheadAcc\% accuracy as the VQC (\WdbcVqcAcc\%), a pattern \citet{kolle2023disentangling} also report for hybrid transfer learning.
+
+\paragraph{Why entanglement does not help here.} Each input enters the circuit through a single rotation, which limits the
+frequencies the model can express \citep{schuld2021effect}. In practice the \WdbcMlpHeadParams-parameter tanh head did as
+well (\WdbcMlpAcc\% against \WdbcVqcAcc\%), and removing the CNOTs made the VQC slightly better, not worse, in line with
+\citet{bowles2024better}.
+
+\paragraph{Parameter efficiency.} With heads of equal size (\WdbcVqcHeadParams{} against \WdbcMlpHeadParams{}
+parameters), the VQC does not use its parameters better. The most parameter-efficient model overall is logistic
+regression, with \WdbcLogregParams{} parameters and the highest accuracy.
+
+\paragraph{Training stability.} On BreastMNIST the VQC was the only head that never collapsed. PneumoniaMNIST does not
+support reading this as a VQC property: there the VQC collapsed once, while the no-entanglement VQC and no head never
+did. With \BreastSeeds{} seeds per dataset, the collapse counts are too small to rank the heads.
+
+\paragraph{What is publishable.} A claim that the quantum model beats classical ones is not supported here. Two
+contributions are credible: a controlled benchmark on medical data with the controls the benchmarking literature calls
+for, and a hardware cost model that ties qubit count and gradient method to measured time and memory on a lab CPU and
+GPU, checked against a measurement it was not fitted to.
+
+% ===================================================================== 8
+\section{Limitations and future work}
+\begin{itemize}[nosep]
+  \item \emph{WDBC near its ceiling.} Every model scores \WdbcAccLow--\WdbcAccHigh\%. The image datasets are harder but
+        small (\BreastTest{} and \PneuTest{} test images).
+  \item \emph{Unstable training on images.} \ImgCollapsed{} of \ImgRuns{} image runs collapsed under the shared
+        settings, so each image comparison rests on few successful runs per head.
+  \item \emph{Exact, noise-free simulation.} No shot noise or gate errors were modelled; a real quantum device adds both.
+  \item \emph{Shared hyperparameters.} All heads used one learning rate; tuning per head could change small gaps.
+  \item \emph{Statistics.} \WdbcSeeds{} seeds for WDBC and \AblSeeds{} for the ablation and images; no correction for
+        multiple comparisons.
+  \item \emph{One workstation.} All timings come from one machine and one consumer GPU.
+\end{itemize}
+\paragraph{Future work.} (i) Find the cause of the collapsed image runs, then try data re-uploading encodings. (ii) Run
+the same protocol on the lab's NVIDIA DGX Spark (prepared in the repository's \texttt{sparx/} folder, not yet run).
+(iii) Measure whether the gate kernel is limited by memory bandwidth, then test complex64 state vectors, gate fusion
+\citep{kawase2026fast} and checkpointing as ways to cut memory and time. (iv) Add shot noise and a noise model.
+(v) Apply a multiple-comparison correction and raise the ablation to 10 seeds.
+
+% ===================================================================== 9
+\section{Conclusion}
+A hybrid classical-quantum classifier was built in PyTorch and PennyLane and tested on breast-cancer diagnosis data and
+two medical image datasets against controls with the same encoder and parameter budget. On WDBC the VQC head reached
+\WdbcVqcAcc\% accuracy but never beat its classical controls, and its AUC was lower than a matched classical head's at
+\AblNeg{} of \AblConfigs{} circuit sizes. On the image datasets no head was consistently best, and training often
+collapsed to a single class. Simulating the VQC cost \WdbcTimeRatio$\times$ more time per epoch on WDBC. Under
+backpropagation it ran out of memory at \FailBpGpu{} qubits on a 6\,GB RTX 3050, and a memory model fitted to the GPU
+measurements predicted the CPU's memory at 20 qubits to within \PredErr\%.
+
+% ===================================================================== reproducibility
+\section{Reproducibility}
+\label{sec:repro}
+The code, the result files and this report's source are at \RepoLink. Every number, table and figure in
+Sections~\ref{sec:method}--\ref{sec:repro} is produced by \texttt{report/scripts/make\_report\_assets.py} from the CSV
+files in \texttt{results/}; \texttt{results/CHANGES.md} records every deviation from the original protocol and why.
+\begin{lstlisting}
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-lock.txt          # exact versions used (CUDA build of PyTorch)
+python download_data.py                       # MedMNIST files from Zenodo, MD5-checked
+python run_all.py --only benchmark            # WDBC, 10 seeds
+python run_all.py --only ablation --jobs 1    # 12 circuit sizes x 5 seeds
+python run_all.py --only images               # BreastMNIST, PneumoniaMNIST, 5 seeds
+python run_cost.py --threads 16 --out results/sim_cost.csv
+python run_cost.py --methods backprop_gpu adjoint_gpu --threads 16 --out results/sim_cost_gpu.csv
+python extra/saved_states.py > results/saved_states.txt
+python report.py                              # results/SUMMARY.md
+python report/scripts/make_report_assets.py   # numbers, tables and figures of this report
+\end{lstlisting}
+Accuracy and AUC are deterministic for a given machine and library versions: the clean rerun reproduced the earlier run
+in all \ReproLoadedN{} runs. Timings depend on the machine and its load; those reported here were measured with no other
+heavy jobs running.
+
+% ===================================================================== acknowledgements
+\section*{Acknowledgements}
+I thank Prof.\ Priyesh Shukla for supervising this independent study.
+
+\paragraph{Use of AI tools.} Claude Opus 5.5 (Anthropic), used through Claude Code, assisted with this work. It helped
+debug and fix the GPU code paths, ran and monitored the experiments on the lab workstation, wrote the analysis and
+figure scripts, checked each literature claim against its source (Appendix~\ref{app:sources}), and drafted text for this
+report. All results come from code and result files in the repository and can be regenerated from them; I reviewed the
+methods, results and text, and I take responsibility for the report.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% ===================================================================== appendices
+\appendix
+\section{Where to check each statement about the literature}
+\label{app:sources}
+Checked against the arXiv or publisher text on 7--12 December 2026. ``Title'' means only the title and metadata were
+accessible; the statement relies on nothing else.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}}
+\toprule
+Statement in this report & Source & Where \\
+\midrule
+Classical models outperform the quantum classifiers overall & \citet{bowles2024better} & Abstract; Sec.~V.1 heading \\
+About 40\% of 55 arXiv papers claimed a quantum model outperforms a classical one & \citet{bowles2024better} & Introduction, p.~1 \\
+12 models, 6 tasks, 160 datasets & \citet{bowles2024better} & Abstract \\
+Removing entanglement often as good or better; quantumness may not be crucial & \citet{bowles2024better} & Abstract \\
+Classical components significantly influence hybrid transfer learning & \citet{kolle2023disentangling} & Abstract \\
+Pre-trained classical network augmented by a final variational circuit & \citet{mari2020transfer} & Abstract \\
+Dressed quantum circuit: classical layers around the circuit & \citet{mari2020transfer} & Sec.~2.3 \\
+CQ transfer learning; truncated network as feature extractor & \citet{mari2020transfer} & Sec.~2.2, Table 1 \\
+Quantum transfer learning for breast cancer detection & \citet{azevedo2022quantum} & Title \\
+ResNet18 + quantum circuit for COVID-19 / CAP / normal CT; PneumoniaMNIST and OrganAMNIST experiments & \citet{sunkel2023hybrid} & Abstract; Secs.~IV, V-A \\
+QCNN, quanvolutional and quantum ResNet compared on a 4-class MNIST subset & \citet{zaman2024comparative} & Abstract; Sec.~IV-A \\
+Overview; move ``from simulations to real quantum computers'' & \citet{shahriyar2025advancements} & Abstract \\
+Review from diagnostics to surgery planning & \citet{sar2026quantum} & Title \\
+Ten COVID-19 studies; ``simulator-dominated evaluation'' & \citet{salehi2026hybrid} & Abstract \\
+Partial Fourier series; frequencies set by encoding gates & \citet{schuld2021effect} & Abstract; Sec.~I \\
+Single Pauli-rotation encoding gives a degree-one series & \citet{schuld2021effect} & Secs.~II.1--II.2, Eq.~(25) \\
+Gradient non-zero to fixed precision exponentially unlikely in qubit count & \citet{mcclean2018barren} & Abstract \\
+Many barren-plateau-free models classically simulable after data acquisition & \citet{cerezo2025absence} & Abstract; Sec.~I \\
+StronglyEntanglingLayers inspired by the circuit-centric classifier & \citet{schuld2020circuit}; PennyLane docs & Sec.~III.A; class docstring \\
+Parameter-shift: two additional evaluations per gate occurrence & \citet{schuld2019evaluating} & Sec.~III.1 \\
+Reverse-mode gradient with $O(1)$ state vectors & \citet{jones2020efficient} & Abstract; Sec.~2.3 \\
+Gate fusion in the forward and backward paths & \citet{kawase2026fast} & Abstract \\
+MedMNIST: standardised $28\times28$ images, official splits & \citet{yang2023medmnist} & Abstract; Methods \\
+BreastMNIST from Al-Dhabyani et al.; PneumoniaMNIST from Kermany et al. & \citet{yang2023medmnist} & Table 2; dataset descriptions \\
+WDBC: 569 instances, 30 features, introductory paper & \citet{wolberg1993wdbc}; \citet{street1993nuclear} & UCI dataset page \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Full result tables}
+\begin{table}[ht]
+\centering\caption{Ablation: VQC minus matched classical head on WDBC.}\label{tab:ablation}
+\input{generated/tab_ablation.tex}
+\end{table}
+\begin{table}[ht]
+\centering\caption{Simulation cost: time per training step (median of 3).}\label{tab:costtime}
+\resizebox{\textwidth}{!}{\input{generated/tab_cost_time.tex}}
+\end{table}
+\begin{table}[ht]
+\centering\caption{Simulation cost: extra memory in MiB (host RSS for CPU methods, GPU memory for GPU methods).}\label{tab:costmem}
+\resizebox{\textwidth}{!}{\input{generated/tab_cost_mem.tex}}
+\end{table}
+\begin{table}[ht]
+\centering\caption{First qubit count at which each method failed.}\label{tab:fail}
+\input{generated/tab_cost_fail.tex}
+\end{table}
+
+\end{document}

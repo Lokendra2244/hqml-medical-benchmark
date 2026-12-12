@@ -1,0 +1,23 @@
+backprop_gpu n= 2         10.1 ms/step   extra memory     133.1 MiB
+backprop_gpu n= 4         15.3 ms/step   extra memory     133.1 MiB
+backprop_gpu n= 6         21.2 ms/step   extra memory     133.1 MiB
+backprop_gpu n= 8         42.6 ms/step   extra memory     133.1 MiB
+backprop_gpu n=10         36.4 ms/step   extra memory     139.1 MiB
+backprop_gpu n=12        103.7 ms/step   extra memory     163.1 MiB
+backprop_gpu n=14        299.3 ms/step   extra memory     253.1 MiB
+backprop_gpu n=16       1328.8 ms/step   extra memory     843.1 MiB
+backprop_gpu n=18       5832.6 ms/step   extra memory    2917.1 MiB
+backprop_gpu n=20  FAILED: BrokenPipeError: [Errno 32] Broken pipe
+adjoint_gpu  n= 2         88.2 ms/step   extra memory     157.9 MiB
+adjoint_gpu  n= 4        142.4 ms/step   extra memory     157.9 MiB
+adjoint_gpu  n= 6        198.3 ms/step   extra memory     157.9 MiB
+adjoint_gpu  n= 8        280.3 ms/step   extra memory     155.1 MiB
+adjoint_gpu  n=10        390.8 ms/step   extra memory     155.1 MiB
+adjoint_gpu  n=12        630.2 ms/step   extra memory     155.1 MiB
+adjoint_gpu  n=14        970.4 ms/step   extra memory     167.5 MiB
+adjoint_gpu  n=16       2033.9 ms/step   extra memory     176.1 MiB
+adjoint_gpu  n=18       5784.2 ms/step   extra memory     303.1 MiB
+adjoint_gpu  n=20      23462.1 ms/step   extra memory     726.3 MiB
+adjoint_gpu  n=22     101997.7 ms/step   extra memory    2395.4 MiB
+adjoint_gpu  n=24  FAILED: RuntimeError: [/project/pennylane_lightning/core/utils/cuda_utils/DataBuffer.hpp][Line:68][Method:DataBuffer]: Error in PennyLane Lightning: out of memory
+saved results/sim_cost_gpu.csv

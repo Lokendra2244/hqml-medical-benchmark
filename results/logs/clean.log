@@ -1,0 +1,12 @@
+2026-12-07 18:42:37 clean rerun start; load 1.59 1.62 4.07; spectre 0
+2026-12-07 18:42:37 start benchmark
+2026-12-07 18:43:36 exit 0
+2026-12-07 18:43:36 start ablation
+2026-12-07 18:48:04 exit 0
+2026-12-07 18:48:04 start images
+2026-12-07 18:53:23 exit 0
+2026-12-07 18:53:23 start cost_cpu
+2026-12-07 19:23:17 exit 0
+2026-12-07 19:23:17 start cost_gpu
+2026-12-07 19:33:32 exit 0
+2026-12-07 19:33:33 clean rerun done

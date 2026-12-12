@@ -1,0 +1,12 @@
+{
+  "os": "Linux-7.2.3-1.el9.elrepo.x86_64-x86_64-with-glibc2.34",
+  "python": "3.12.16",
+  "cpu": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "logical_cores": 64,
+  "ram_gb": 32.7,
+  "torch": "2.15.0+cu132",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 3050",
+  "gpu_mem_gb": 6.08,
+  "pennylane": "0.45.1"
+}

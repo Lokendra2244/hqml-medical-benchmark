@@ -1,0 +1,17 @@
+machine: {"os": "Linux-7.2.3-1.el9.elrepo.x86_64-x86_64-with-glibc2.34", "python": "3.12.16", "cpu": "AMD Ryzen Threadripper 9970X 32-Cores", "logical_cores": 64, "ram_gb": 32.7, "torch": "2.15.0+cu132", "cuda_available": true, "gpu": "NVIDIA GeForce RTX 3050", "gpu_mem_gb": 6.08, "pennylane": "0.45.1"}
+seed 0 vqc          acc 0.9825 auc 0.9950 f1 0.9762 params 689 (48 head) 0.131s/ep
+seed 0 mlp_matched  acc 0.9386 auc 0.9960 f1 0.9195 params 683 (42 head) 0.004s/ep
+seed 1 vqc          acc 0.9737 auc 0.9866 f1 0.9639 params 689 (48 head) 0.122s/ep
+seed 1 mlp_matched  acc 0.9737 auc 0.9912 f1 0.9639 params 683 (42 head) 0.004s/ep
+seed 2 vqc          acc 0.9912 auc 0.9838 f1 0.9880 params 689 (48 head) 0.121s/ep
+seed 2 mlp_matched  acc 0.9737 auc 0.9904 f1 0.9639 params 683 (42 head) 0.004s/ep
+seed 3 vqc          acc 0.9825 auc 0.9848 f1 0.9756 params 689 (48 head) 0.127s/ep
+seed 3 mlp_matched  acc 0.9825 auc 0.9980 f1 0.9762 params 683 (42 head) 0.004s/ep
+seed 4 vqc          acc 0.9298 auc 0.9808 f1 0.9000 params 689 (48 head) 0.141s/ep
+seed 4 mlp_matched  acc 0.9211 auc 0.9821 f1 0.8861 params 683 (42 head) 0.004s/ep
+                acc             auc              f1         sensitivity         specificity        
+               mean     std    mean     std    mean     std        mean     std        mean     std
+head                                                                                               
+mlp_matched  0.9579  0.0266  0.9916  0.0062  0.9419  0.0379      0.9289  0.0558      0.9750  0.0267
+vqc          0.9719  0.0243  0.9862  0.0054  0.9607  0.0350      0.9384  0.0493      0.9917  0.0124
+saved results/wdbc_benchmark_abl_q8_L2.csv

@@ -1,0 +1,82 @@
+2026-12-07 18:48:04 start images
+machine: {
+  "os": "Linux-7.2.3-1.el9.elrepo.x86_64-x86_64-with-glibc2.34",
+  "python": "3.12.16",
+  "cpu": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "logical_cores": 64,
+  "ram_gb": 32.7,
+  "torch": "2.15.0+cu132",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 3050",
+  "gpu_mem_gb": 6.08,
+  "pennylane": "0.45.1"
+}
+
+$ /home/lokendra/qnn-env/bin/python download_data.py
+data/breastmnist.npz already present
+data/pneumoniamnist.npz already present
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset breastmnist --seeds 0 1 2 3 4 --epochs 60 --threads 8 --out results
+machine: {"os": "Linux-7.2.3-1.el9.elrepo.x86_64-x86_64-with-glibc2.34", "python": "3.12.16", "cpu": "AMD Ryzen Threadripper 9970X 32-Cores", "logical_cores": 64, "ram_gb": 32.7, "torch": "2.15.0+cu132", "cuda_available": true, "gpu": "NVIDIA GeForce RTX 3050", "gpu_mem_gb": 6.08, "pennylane": "0.45.1"}
+seed 0 vqc          acc 0.8013 auc 0.7999 f1 0.6173 params 26529 (24 head) 0.117s/ep
+seed 0 vqc_noent    acc 0.7308 auc 0.5000 f1 0.0000 params 26529 (24 head) 0.104s/ep
+seed 0 mlp_matched  acc 0.8269 auc 0.7967 f1 0.6087 params 26527 (22 head) 0.033s/ep
+seed 0 none         acc 0.7308 auc 0.5000 f1 0.0000 params 26505 (0 head) 0.030s/ep
+seed 1 vqc          acc 0.8333 auc 0.7709 f1 0.6286 params 26529 (24 head) 0.111s/ep
+seed 1 vqc_noent    acc 0.7308 auc 0.4723 f1 0.0000 params 26529 (24 head) 0.100s/ep
+seed 1 mlp_matched  acc 0.7244 auc 0.6543 f1 0.0444 params 26527 (22 head) 0.032s/ep
+seed 1 none         acc 0.8141 auc 0.8273 f1 0.5397 params 26505 (0 head) 0.030s/ep
+seed 2 vqc          acc 0.8077 auc 0.7665 f1 0.6250 params 26529 (24 head) 0.109s/ep
+seed 2 vqc_noent    acc 0.8077 auc 0.8010 f1 0.6154 params 26529 (24 head) 0.100s/ep
+seed 2 mlp_matched  acc 0.7308 auc 0.5000 f1 0.0000 params 26527 (22 head) 0.030s/ep
+seed 2 none         acc 0.7308 auc 0.5000 f1 0.0000 params 26505 (0 head) 0.030s/ep
+seed 3 vqc          acc 0.8526 auc 0.8156 f1 0.6849 params 26529 (24 head) 0.110s/ep
+seed 3 vqc_noent    acc 0.8077 auc 0.8233 f1 0.6053 params 26529 (24 head) 0.102s/ep
+seed 3 mlp_matched  acc 0.7308 auc 0.5000 f1 0.0000 params 26527 (22 head) 0.034s/ep
+seed 3 none         acc 0.7308 auc 0.5000 f1 0.0000 params 26505 (0 head) 0.031s/ep
+seed 4 vqc          acc 0.8205 auc 0.8154 f1 0.5758 params 26529 (24 head) 0.111s/ep
+seed 4 vqc_noent    acc 0.7308 auc 0.4709 f1 0.0000 params 26529 (24 head) 0.102s/ep
+seed 4 mlp_matched  acc 0.7308 auc 0.5135 f1 0.0000 params 26527 (22 head) 0.033s/ep
+seed 4 none         acc 0.8013 auc 0.7918 f1 0.6076 params 26505 (0 head) 0.031s/ep
+                acc             auc              f1         sensitivity         specificity        
+               mean     std    mean     std    mean     std        mean     std        mean     std
+head                                                                                               
+mlp_matched  0.7487  0.0438  0.5929  0.1312  0.1306  0.2679      0.1048  0.2212      0.9860  0.0229
+none         0.7615  0.0424  0.6238  0.1700  0.2295  0.3151      0.1952  0.2738      0.9702  0.0495
+vqc          0.8231  0.0206  0.7937  0.0237  0.6263  0.0390      0.5524  0.0639      0.9228  0.0379
+vqc_noent    0.7615  0.0421  0.6135  0.1819  0.2441  0.3343      0.2238  0.3066      0.9596  0.0553
+saved results/breastmnist_benchmark.csv
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset pneumoniamnist --seeds 0 1 2 3 4 --epochs 30 --threads 8 --out results
+machine: {"os": "Linux-7.2.3-1.el9.elrepo.x86_64-x86_64-with-glibc2.34", "python": "3.12.16", "cpu": "AMD Ryzen Threadripper 9970X 32-Cores", "logical_cores": 64, "ram_gb": 32.7, "torch": "2.15.0+cu132", "cuda_available": true, "gpu": "NVIDIA GeForce RTX 3050", "gpu_mem_gb": 6.08, "pennylane": "0.45.1"}
+seed 0 vqc          acc 0.8574 auc 0.9301 f1 0.8966 params 26529 (24 head) 0.928s/ep
+seed 0 vqc_noent    acc 0.8750 auc 0.9583 f1 0.9085 params 26529 (24 head) 0.856s/ep
+seed 0 mlp_matched  acc 0.6250 auc 0.5000 f1 0.7692 params 26527 (22 head) 0.237s/ep
+seed 0 none         acc 0.8494 auc 0.8884 f1 0.8924 params 26505 (0 head) 0.210s/ep
+seed 1 vqc          acc 0.6250 auc 0.5231 f1 0.7692 params 26529 (24 head) 0.904s/ep
+seed 1 vqc_noent    acc 0.8590 auc 0.9243 f1 0.8979 params 26529 (24 head) 0.823s/ep
+seed 1 mlp_matched  acc 0.6250 auc 0.5000 f1 0.7692 params 26527 (22 head) 0.224s/ep
+seed 1 none         acc 0.8301 auc 0.9209 f1 0.8793 params 26505 (0 head) 0.205s/ep
+seed 2 vqc          acc 0.8189 auc 0.9342 f1 0.8735 params 26529 (24 head) 0.931s/ep
+seed 2 vqc_noent    acc 0.8285 auc 0.9038 f1 0.8783 params 26529 (24 head) 0.834s/ep
+seed 2 mlp_matched  acc 0.6250 auc 0.5000 f1 0.7692 params 26527 (22 head) 0.239s/ep
+seed 2 none         acc 0.8317 auc 0.9227 f1 0.8803 params 26505 (0 head) 0.220s/ep
+seed 3 vqc          acc 0.8686 auc 0.9337 f1 0.9038 params 26529 (24 head) 0.900s/ep
+seed 3 vqc_noent    acc 0.8526 auc 0.9207 f1 0.8935 params 26529 (24 head) 0.819s/ep
+seed 3 mlp_matched  acc 0.8269 auc 0.9192 f1 0.8776 params 26527 (22 head) 0.221s/ep
+seed 3 none         acc 0.8462 auc 0.9383 f1 0.8899 params 26505 (0 head) 0.212s/ep
+seed 4 vqc          acc 0.8429 auc 0.9524 f1 0.8866 params 26529 (24 head) 0.893s/ep
+seed 4 vqc_noent    acc 0.8542 auc 0.9599 f1 0.8941 params 26529 (24 head) 0.809s/ep
+seed 4 mlp_matched  acc 0.6250 auc 0.5000 f1 0.7692 params 26527 (22 head) 0.213s/ep
+seed 4 none         acc 0.8381 auc 0.9347 f1 0.8851 params 26505 (0 head) 0.200s/ep
+                acc             auc              f1         sensitivity         specificity        
+               mean     std    mean     std    mean     std        mean     std        mean     std
+head                                                                                               
+mlp_matched  0.6654  0.0903  0.5838  0.1875  0.7909  0.0484      0.9985  0.0034      0.1103  0.2465
+none         0.8391  0.0085  0.9210  0.0197  0.8854  0.0058      0.9944  0.0046      0.5803  0.0167
+vqc          0.8026  0.1010  0.8547  0.1856  0.8659  0.0552      0.9918  0.0080      0.4872  0.2783
+vqc_noent    0.8538  0.0167  0.9334  0.0247  0.8944  0.0108      0.9897  0.0031      0.6274  0.0432
+saved results/pneumoniamnist_benchmark.csv
+
+all done in 5.3 min. Open results/SUMMARY.md
+2026-12-07 18:53:23 exit 0

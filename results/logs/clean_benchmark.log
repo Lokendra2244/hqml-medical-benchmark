@@ -1,0 +1,69 @@
+2026-12-07 18:42:37 start benchmark
+machine: {
+  "os": "Linux-7.2.3-1.el9.elrepo.x86_64-x86_64-with-glibc2.34",
+  "python": "3.12.16",
+  "cpu": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "logical_cores": 64,
+  "ram_gb": 32.7,
+  "torch": "2.15.0+cu132",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 3050",
+  "gpu_mem_gb": 6.08,
+  "pennylane": "0.45.1"
+}
+
+$ /home/lokendra/qnn-env/bin/python run_benchmark.py --dataset wdbc --seeds 0 1 2 3 4 5 6 7 8 9 --threads 8 --out results
+machine: {"os": "Linux-7.2.3-1.el9.elrepo.x86_64-x86_64-with-glibc2.34", "python": "3.12.16", "cpu": "AMD Ryzen Threadripper 9970X 32-Cores", "logical_cores": 64, "ram_gb": 32.7, "torch": "2.15.0+cu132", "cuda_available": true, "gpu": "NVIDIA GeForce RTX 3050", "gpu_mem_gb": 6.08, "pennylane": "0.45.1"}
+seed 0 vqc          acc 0.9474 auc 0.9950 f1 0.9302 params 593 (24 head) 0.060s/ep
+seed 0 vqc_noent    acc 0.9737 auc 0.9970 f1 0.9647 params 593 (24 head) 0.048s/ep
+seed 0 mlp_matched  acc 0.9474 auc 0.9954 f1 0.9302 params 591 (22 head) 0.004s/ep
+seed 0 none         acc 0.9649 auc 0.9967 f1 0.9535 params 569 (0 head) 0.002s/ep
+seed 1 vqc          acc 0.9649 auc 0.9931 f1 0.9512 params 593 (24 head) 0.055s/ep
+seed 1 vqc_noent    acc 0.9737 auc 0.9921 f1 0.9639 params 593 (24 head) 0.049s/ep
+seed 1 mlp_matched  acc 0.9737 auc 0.9931 f1 0.9639 params 591 (22 head) 0.004s/ep
+seed 1 none         acc 0.9649 auc 0.9928 f1 0.9524 params 569 (0 head) 0.003s/ep
+seed 2 vqc          acc 0.9737 auc 0.9907 f1 0.9647 params 593 (24 head) 0.055s/ep
+seed 2 vqc_noent    acc 0.9825 auc 0.9775 f1 0.9762 params 593 (24 head) 0.050s/ep
+seed 2 mlp_matched  acc 0.9737 auc 0.9904 f1 0.9639 params 591 (22 head) 0.004s/ep
+seed 2 none         acc 0.9649 auc 0.9881 f1 0.9524 params 569 (0 head) 0.003s/ep
+seed 3 vqc          acc 0.9825 auc 0.9765 f1 0.9756 params 593 (24 head) 0.059s/ep
+seed 3 vqc_noent    acc 0.9912 auc 0.9921 f1 0.9880 params 593 (24 head) 0.052s/ep
+seed 3 mlp_matched  acc 0.9825 auc 0.9967 f1 0.9762 params 591 (22 head) 0.004s/ep
+seed 3 none         acc 0.9825 auc 0.9921 f1 0.9756 params 569 (0 head) 0.003s/ep
+seed 4 vqc          acc 0.9211 auc 0.9563 f1 0.8831 params 593 (24 head) 0.055s/ep
+seed 4 vqc_noent    acc 0.9298 auc 0.9884 f1 0.9000 params 593 (24 head) 0.049s/ep
+seed 4 mlp_matched  acc 0.9211 auc 0.9864 f1 0.8861 params 591 (22 head) 0.004s/ep
+seed 4 none         acc 0.9123 auc 0.9868 f1 0.8718 params 569 (0 head) 0.003s/ep
+seed 5 vqc          acc 0.9649 auc 0.9918 f1 0.9545 params 593 (24 head) 0.056s/ep
+seed 5 vqc_noent    acc 0.9561 auc 0.9948 f1 0.9438 params 593 (24 head) 0.048s/ep
+seed 5 mlp_matched  acc 0.9649 auc 0.9931 f1 0.9545 params 591 (22 head) 0.004s/ep
+seed 5 none         acc 0.9474 auc 0.9951 f1 0.9318 params 569 (0 head) 0.003s/ep
+seed 6 vqc          acc 0.9649 auc 0.9957 f1 0.9524 params 593 (24 head) 0.055s/ep
+seed 6 vqc_noent    acc 0.9825 auc 0.9983 f1 0.9756 params 593 (24 head) 0.048s/ep
+seed 6 mlp_matched  acc 0.9737 auc 1.0000 f1 0.9630 params 591 (22 head) 0.004s/ep
+seed 6 none         acc 0.9825 auc 0.9967 f1 0.9756 params 569 (0 head) 0.002s/ep
+seed 7 vqc          acc 0.9561 auc 0.9584 f1 0.9425 params 593 (24 head) 0.056s/ep
+seed 7 vqc_noent    acc 0.9561 auc 0.9892 f1 0.9412 params 593 (24 head) 0.048s/ep
+seed 7 mlp_matched  acc 0.9561 auc 0.9918 f1 0.9412 params 591 (22 head) 0.004s/ep
+seed 7 none         acc 0.9474 auc 0.9898 f1 0.9286 params 569 (0 head) 0.003s/ep
+seed 8 vqc          acc 0.9737 auc 0.9951 f1 0.9639 params 593 (24 head) 0.052s/ep
+seed 8 vqc_noent    acc 0.9737 auc 0.9990 f1 0.9639 params 593 (24 head) 0.047s/ep
+seed 8 mlp_matched  acc 0.9825 auc 0.9993 f1 0.9762 params 591 (22 head) 0.004s/ep
+seed 8 none         acc 0.9737 auc 0.9974 f1 0.9639 params 569 (0 head) 0.002s/ep
+seed 9 vqc          acc 0.9561 auc 0.9894 f1 0.9398 params 593 (24 head) 0.055s/ep
+seed 9 vqc_noent    acc 0.9649 auc 0.9742 f1 0.9524 params 593 (24 head) 0.048s/ep
+seed 9 mlp_matched  acc 0.9561 auc 0.9878 f1 0.9412 params 591 (22 head) 0.004s/ep
+seed 9 none         acc 0.9649 auc 0.9874 f1 0.9524 params 569 (0 head) 0.002s/ep
+                acc             auc              f1         sensitivity         specificity        
+               mean     std    mean     std    mean     std        mean     std        mean     std
+head                                                                                               
+logreg       0.9737  0.0131  0.9943  0.0041  0.9636  0.0190      0.9434  0.0373      0.9916  0.0098
+mlp_matched  0.9632  0.0189  0.9934  0.0045  0.9496  0.0270      0.9386  0.0408      0.9777  0.0199
+none         0.9605  0.0208  0.9923  0.0041  0.9458  0.0303      0.9316  0.0468      0.9776  0.0189
+svm_rbf      0.9728  0.0146  0.9951  0.0042  0.9631  0.0197      0.9552  0.0233      0.9833  0.0128
+vqc          0.9605  0.0172  0.9842  0.0152  0.9458  0.0257      0.9339  0.0486      0.9763  0.0198
+vqc_noent    0.9684  0.0176  0.9903  0.0084  0.9570  0.0248      0.9458  0.0371      0.9818  0.0188
+saved results/wdbc_benchmark.csv
+
+all done in 1.0 min. Open results/SUMMARY.md
+2026-12-07 18:43:36 exit 0

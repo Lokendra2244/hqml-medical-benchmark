@@ -1,0 +1,7 @@
+n  circuit     saved_tensors  full_states(unique)  k=states/qubit  bytes_full_states/(n*B*2^n*16)
+8  entangling            311                   17            2.12        2.12
+8  no CNOTs              311                   17            2.12        2.12
+10 entangling            389                   21            2.10        2.10
+10 no CNOTs              389                   21            2.10        2.10
+12 entangling            467                   25            2.08        2.08
+12 no CNOTs              467                   36            3.00        3.00

@@ -1,0 +1,31 @@
+2026-12-07 18:53:23 start cost_cpu
+backprop     n= 2          2.5 ms/step   extra memory      50.2 MiB
+backprop     n= 4          4.5 ms/step   extra memory      50.8 MiB
+backprop     n= 6          7.5 ms/step   extra memory      51.5 MiB
+backprop     n= 8         10.2 ms/step   extra memory      53.3 MiB
+backprop     n=10         17.3 ms/step   extra memory      63.8 MiB
+backprop     n=12         50.1 ms/step   extra memory     136.4 MiB
+backprop     n=14        176.9 ms/step   extra memory     423.4 MiB
+backprop     n=16        639.4 ms/step   extra memory     946.2 MiB
+backprop     n=18       5542.9 ms/step   extra memory    2673.0 MiB
+backprop     n=20      26602.8 ms/step   extra memory   11436.6 MiB
+adjoint      n= 2         12.8 ms/step   extra memory      50.2 MiB
+adjoint      n= 4         22.8 ms/step   extra memory      51.8 MiB
+adjoint      n= 6         36.7 ms/step   extra memory      52.4 MiB
+adjoint      n= 8         44.9 ms/step   extra memory      54.2 MiB
+adjoint      n=10         63.7 ms/step   extra memory      54.7 MiB
+adjoint      n=12        125.7 ms/step   extra memory      56.2 MiB
+adjoint      n=14        315.6 ms/step   extra memory      63.8 MiB
+adjoint      n=16       1178.0 ms/step   extra memory      87.6 MiB
+adjoint      n=18       8720.9 ms/step   extra memory     154.0 MiB
+adjoint      n=20      73538.9 ms/step   extra memory     605.0 MiB
+adjoint      n=22  FAILED: timeout after 1200s
+pshift       n= 2         17.5 ms/step   extra memory      51.2 MiB
+pshift       n= 4         59.4 ms/step   extra memory      52.7 MiB
+pshift       n= 6        137.3 ms/step   extra memory      53.7 MiB
+pshift       n= 8        288.9 ms/step   extra memory      56.2 MiB
+pshift       n=10        756.6 ms/step   extra memory      59.1 MiB
+pshift       n=12       1759.6 ms/step   extra memory      74.8 MiB
+pshift       n=14      12138.0 ms/step   extra memory     112.0 MiB
+saved results/sim_cost.csv
+2026-12-07 19:23:17 exit 0
