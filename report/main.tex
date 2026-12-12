@@ -24,6 +24,7 @@
 \begin{document}
 
 % ===================================================================== title page
+\pagenumbering{Alph}
 \begin{titlepage}
 \centering
 \IfFileExists{figures/iiith_logo.jpg}{\includegraphics[width=0.5\textwidth]{figures/iiith_logo.jpg}\par\vspace{1.2cm}}{\vspace*{3cm}}
@@ -47,6 +48,7 @@
 \vspace{0.6cm}
 {\small Code, data pointers and every result: \RepoLink\par}
 \end{titlepage}
+\pagenumbering{roman}
 
 % ===================================================================== abstract
 \begin{abstract}
@@ -69,6 +71,7 @@ accompanying repository.
 
 \tableofcontents
 \newpage
+\pagenumbering{arabic}
 
 % ===================================================================== 1
 \section{Introduction}
@@ -200,11 +203,11 @@ scikit-learn is used. For each seed, a fresh stratified 60/20/20 train/validatio
 standardised with training-set statistics only. Malignant is the positive class.
 
 \emph{MedMNIST.} The image experiments use two MedMNIST v2 datasets of $28\times28$ images with their official
-train/validation/test splits \citep{yang2021medmnist,yang2023medmnist}, from the MedMNIST+ release on Zenodo
+training, validation and test splits \citep{yang2021medmnist,yang2023medmnist}, from the MedMNIST+ release on Zenodo
 \citep{yang2024medmnistplus}. BreastMNIST has \BreastTotal{} breast ultrasound images collected by
-\citet{aldhabyani2020dataset} (\BreastTrain/\BreastVal/\BreastTest), of which \BreastTestPos\% of the test set is
-malignant. PneumoniaMNIST has \PneuTotal{} paediatric chest X-rays from \citet{kermany2018identifying,kermany2018dataset}
-(\PneuTrain/\PneuVal/\PneuTest); pneumonia makes up \PneuTrainPos\% of the training set but \PneuTestPos\% of the test set.
+\citet{aldhabyani2020dataset}, split into \BreastTrain{} training, \BreastVal{} validation and \BreastTest{} test
+images; \BreastTestPos\% of the test images are malignant. PneumoniaMNIST has \PneuTotal{} paediatric chest X-rays from \citet{kermany2018identifying,kermany2018dataset},
+split into \PneuTrain{} training, \PneuVal{} validation and \PneuTest{} test images; pneumonia makes up \PneuTrainPos\% of the training set but \PneuTestPos\% of the test set.
 Pixels are scaled to $[0,1]$ and standardised with training-set statistics. Malignant and pneumonia are the positive
 classes. All three datasets are licensed CC BY 4.0.
 
@@ -319,7 +322,7 @@ on the head, and it drives most of the differences between the means.
 \centering\includegraphics[width=\textwidth]{figures/fig_images.pdf}
 \caption{Image datasets, \BreastSeeds{} seeds per head; (collapsed/total) after each name, where a run counts as
 collapsed if its AUC is within 0.03 of 0.5. Solid line: what a one-class model scores (accuracy = share of the larger
-class; AUC = 0.5). Dashed line: hybrid VQC mean. Source: \texttt{results/\{breast,pneumonia\}mnist\_benchmark.csv}.}
+class; AUC = 0.5). Dashed line: hybrid VQC mean. Sources: \texttt{results/breastmnist\_benchmark.csv} and \texttt{results/pneumoniamnist\_benchmark.csv}.}
 \label{fig:images}
 \end{figure}
 
@@ -407,6 +410,11 @@ states ($k\approx$ \SavedKLo--\SavedKHi{} at 8 to 12 qubits), and removing every
   \item \emph{CPU, \EnvRam\,GB of RAM.} Backprop ran to \MaxBpCpu{} qubits with \BpCpuMemTwenty\,GB of extra memory.
         Adjoint stayed under 1\,GB at 20 qubits but needed more than 300\,s per step at \FailAdjCpu, beyond the time limit.
 \end{itemize}
+\begin{table}[ht]
+\centering\caption{First qubit count at which each method failed.}\label{tab:fail}
+\input{generated/tab_cost_fail.tex}
+\end{table}
+
 Adjoint trades time for memory: on the CPU it used \AdjCpuMemTwenty\,GB at 20 qubits, about \AdjBpMemRatio$\times$ less
 than backprop, but each step took \AdjCpuSTwenty\,s against \BpCpuSTwenty\,s. Parameter-shift is the slowest by far:
 \PsSFourteen\,s per step at 14 qubits, \PsBpRatio$\times$ backprop.
@@ -543,6 +551,7 @@ WDBC: 569 instances, 30 features, introductory paper & \citet{wolberg1993wdbc}; 
 \end{tabularx}
 \end{center}
 
+\clearpage
 \section{Full result tables}
 \begin{table}[ht]
 \centering\caption{Ablation: VQC minus matched classical head on WDBC.}\label{tab:ablation}
@@ -555,10 +564,6 @@ WDBC: 569 instances, 30 features, introductory paper & \citet{wolberg1993wdbc}; 
 \begin{table}[ht]
 \centering\caption{Simulation cost: extra memory in MiB (host RSS for CPU methods, GPU memory for GPU methods).}\label{tab:costmem}
 \resizebox{\textwidth}{!}{\input{generated/tab_cost_mem.tex}}
-\end{table}
-\begin{table}[ht]
-\centering\caption{First qubit count at which each method failed.}\label{tab:fail}
-\input{generated/tab_cost_fail.tex}
 \end{table}
 
 \end{document}

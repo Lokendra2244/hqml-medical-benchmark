@@ -31,7 +31,7 @@ python report.py                              # results/SUMMARY.md and results/f
 python report/scripts/make_report_assets.py   # report/generated/*.tex and report/figures/*.pdf
 ```
 
-Compile the report with any LaTeX distribution (`cd report && latexmk -pdf main.tex`) or upload the `report/` folder
+Compile the report with any LaTeX distribution (`cd report && latexmk -pdf main.tex`, or `tectonic main.tex`) or upload the `report/` folder
 to Overleaf. Run the timing stages only on an otherwise idle machine; accuracy and AUC do not depend on load, timings do.
 Each stage was run under a memory cap (`systemd-run --user --scope -p MemoryMax=12G -p MemorySwapMax=0 -p
 OOMPolicy=continue ...`) on a shared workstation; see `results/CHANGES.md`.

@@ -226,7 +226,8 @@ num("AblVqcSLo", f(first.vqc_s, 3)); num("AblVqcSHi", f(last.vqc_s, 3)); num("Ab
 with open(os.path.join(GEN, "tab_ablation.tex"), "w") as t:
     t.write("\\begin{tabular}{rrrrrrr}\n\\toprule\nQubits & Layers & Seeds & $\\Delta$ accuracy (points) & $\\Delta$ AUC & VQC s/epoch & Classical s/epoch \\\\\n\\midrule\n")
     for r in abl.itertuples():
-        t.write(f"{r.q} & {r.L} & {r.seeds} & {r.dacc:+.2f} & {r.dauc:+.4f} & {r.vqc_s:.3f} & {r.mlp_s:.4f} \\\\\n".replace("-", "$-$"))
+        dacc, dauc = round(r.dacc, 2) + 0.0, round(r.dauc, 4) + 0.0  # + 0.0 turns -0.00 into +0.00
+        t.write(f"{r.q} & {r.L} & {r.seeds} & {dacc:+.2f} & {dauc:+.4f} & {r.vqc_s:.3f} & {r.mlp_s:.4f} \\\\\n".replace("-", "$-$"))
     t.write("\\bottomrule\n\\end{tabular}\n")
 
 # ================================================================ simulation cost (Section 6)
